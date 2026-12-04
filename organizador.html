@@ -230,6 +230,12 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
 .turma-ev-dot.fixo { background: var(--blue); }
 .turma-no-ev { color: var(--text3); font-style: italic; font-size: 12px; padding: 4px 0; }
 
+/* ── SINOPSE POPUP ── */
+.sinopse-popup { position:fixed; z-index:9999; background:var(--surface); border:1px solid var(--border2); border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.15); padding:12px 14px; max-width:280px; font-family:monospace; font-size:12px; line-height:1.6; color:var(--text); pointer-events:none; }
+.sinopse-popup-title { font-weight:700; margin-bottom:6px; color:var(--accent); }
+.slot-event-info { font-size:11px; padding:2px 6px; border-radius:4px; border:1px solid rgba(26,92,138,0.4); background:rgba(26,92,138,0.1); color:var(--blue); cursor:pointer; font-family:monospace; }
+.slot-event-info:hover { background:rgba(26,92,138,0.2); }
+
 /* ── REPLICAR MODAL ── */
 .modal-max { max-width: 560px; }
 .replicate-section { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
@@ -401,6 +407,10 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
       <div class="modal-field">
         <label class="modal-label">Duração (opcional)</label>
         <input type="text" id="modal-duracao" class="modal-input" placeholder="Ex: 1h30" style="max-width:120px">
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">Sinopse (opcional)</label>
+        <textarea id="modal-sinopse" class="modal-input" placeholder="Breve descrição da atividade…" rows="3" style="resize:vertical;line-height:1.5"></textarea>
       </div>
 
       <!-- Replicar para outras turmas -->
@@ -745,6 +755,38 @@ async function loadProgramaFixo() {
   renderProgGrid(escola, ano, turma);
 }
 
+// ── Sinopse popup ──
+let _sinopseEl = null;
+function showSinopse(e, titulo, sinopse) {
+  hideSinopse();
+  const el = document.createElement('div');
+  el.className = 'sinopse-popup';
+  el.innerHTML = `<div class="sinopse-popup-title">${escHtml(titulo)}</div><div>${escHtml(sinopse).replace(/\n/g,'<br>')}</div>`;
+  document.body.appendChild(el);
+  _sinopseEl = el;
+  posicionarSinopse(e, el);
+}
+function posicionarSinopse(e, el) {
+  const x = e.clientX + 12, y = e.clientY + 12;
+  el.style.left = Math.min(x, window.innerWidth - 300) + 'px';
+  el.style.top  = Math.min(y, window.innerHeight - 150) + 'px';
+}
+function hideSinopse() {
+  if (_sinopseEl) { _sinopseEl.remove(); _sinopseEl = null; }
+}
+function showSinopseClick(e, titulo, sinopse) {
+  e.stopPropagation();
+  if (_sinopseEl) { hideSinopse(); return; }
+  const el = document.createElement('div');
+  el.className = 'sinopse-popup';
+  el.style.pointerEvents = 'auto';
+  el.innerHTML = `<div class="sinopse-popup-title">${escHtml(titulo)}</div><div>${escHtml(sinopse).replace(/\n/g,'<br>')}</div><div style="margin-top:8px;text-align:right"><button onclick="hideSinopse()" style="font-size:10px;padding:2px 8px;cursor:pointer;font-family:monospace;">fechar</button></div>`;
+  document.body.appendChild(el);
+  _sinopseEl = el;
+  posicionarSinopse(e, el);
+  document.addEventListener('click', hideSinopse, { once: true });
+}
+
 function openReplicateModal(itemId, e) {
   if (e) e.stopPropagation();
   const item = programaFixo.find(p => String(p.id) === String(itemId));
@@ -756,6 +798,7 @@ function openReplicateModal(itemId, e) {
     `Replicar: ${item.descricao||''} · ${item.day==='d22'?'22 mar':item.day==='d23'?'23 mar':'24 mar'} ${item.time}`;
   document.getElementById('modal-descricao').value = item.descricao || '';
   document.getElementById('modal-duracao').value = item.duracao || '';
+  document.getElementById('modal-sinopse').value = item.sinopse || '';
   // Mostrar step atividade (esconder tipo)
   document.getElementById('modal-type-step').style.display = 'none';
   document.getElementById('modal-ativ-step').style.display = 'block';
@@ -866,7 +909,8 @@ function renderProgGrid(escola, ano, turma) {
         html += `<td${rs} style="background:#c8dff0;border:2px solid rgba(26,92,138,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
           <div class="slot-event">
             <div class="slot-event-name">${escHtml(String(ev.descricao||ev.name||''))}${durLabel}</div>
-            <div style="display:flex;gap:4px;margin-top:4px;">
+            <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+              ${ev.sinopse ? `<button class="slot-event-info" onmouseenter="showSinopse(event,'${escHtml(String(ev.descricao||''))}','${escHtml(String(ev.sinopse||''))}')" onmouseleave="hideSinopse()" onclick="showSinopseClick(event,'${escHtml(String(ev.descricao||''))}','${escHtml(String(ev.sinopse||''))}')" title="Ver sinopse">ℹ sinopse</button>` : ''}
               <button class="slot-event-rep" onclick="openReplicateModal('${escHtml(String(ev.id))}',event)" title="Replicar para outras turmas" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(26,92,138,0.4);background:rgba(26,92,138,0.1);color:var(--blue);cursor:pointer;font-family:monospace;">↗ replicar</button>
               <button class="slot-event-del" onclick="delProgramaFixo('${escHtml(String(ev.id))}',event)" title="Remover">✕</button>
             </div>
@@ -1002,13 +1046,16 @@ function modalClose() {
   const box = document.getElementById('modal-box');
   box.style.maxWidth = '';
   delete box.dataset.replicateFrom;
+  const sinopseEl = document.getElementById('modal-sinopse');
+  if (sinopseEl) sinopseEl.value = '';
 }
 
 async function modalConfirm() {
   if (!modalPending) return;
   const descricao = document.getElementById('modal-descricao').value.trim();
   if (!descricao) { document.getElementById('modal-descricao').focus(); return; }
-  const duracao = document.getElementById('modal-duracao').value.trim();
+  const duracao  = document.getElementById('modal-duracao').value.trim();
+  const sinopse  = document.getElementById('modal-sinopse').value.trim();
 
   // Itens a criar: se vier de "replicar" atividade existente, não inclui a turma de origem
   const isReplicateFrom = !!document.getElementById('modal-box').dataset.replicateFrom;
@@ -1030,7 +1077,8 @@ async function modalConfirm() {
     day:       modalPending.day,
     time:      modalPending.time,
     descricao: descricao,
-    duracao:   duracao
+    duracao:   duracao,
+    sinopse:   sinopse
   }));
 
   modalClose();
