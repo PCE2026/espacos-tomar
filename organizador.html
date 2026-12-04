@@ -1097,8 +1097,15 @@ async function delProgramaFixo(itemId, e) {
   const turma  = document.getElementById('prog-turma').value.toUpperCase();
   programaFixo = programaFixo.filter(p=>String(p.id)!==String(itemId));
   renderProgGrid(escola, ano, turma);
-  await apiGet({ action:'deleteProgramaFixo', itemId });
-  toast('Atividade removida');
+  const r = await api('deleteProgramaFixo', { itemId });
+  if (!r || !r.ok) {
+    toast('⚠ Erro ao apagar. Recarrega e tenta novamente.');
+    // Recarregar do servidor para restaurar estado correcto
+    const res = await api('getTurmaInscricoes', { escola, ano, turma });
+    if (res) { programaFixo = res.programaFixo || []; renderProgGrid(escola, ano, turma); }
+  } else {
+    toast('Atividade removida ✓');
+  }
 }
 
 // Fechar modal com Escape
