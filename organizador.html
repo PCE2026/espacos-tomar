@@ -745,6 +745,35 @@ async function loadProgramaFixo() {
   renderProgGrid(escola, ano, turma);
 }
 
+function openReplicateModal(itemId, e) {
+  if (e) e.stopPropagation();
+  const item = programaFixo.find(p => String(p.id) === String(itemId));
+  if (!item) return;
+  // Reutiliza a modal de atividade mas já com os campos preenchidos e o painel de replicar aberto
+  modalPending = { escola: item.escola, ano: item.ano, turma: item.turma, day: item.day, time: item.time };
+  // Preencher campos
+  document.getElementById('modal-title').textContent =
+    `Replicar: ${item.descricao||''} · ${item.day==='d22'?'22 mar':item.day==='d23'?'23 mar':'24 mar'} ${item.time}`;
+  document.getElementById('modal-descricao').value = item.descricao || '';
+  document.getElementById('modal-duracao').value = item.duracao || '';
+  // Mostrar step atividade (esconder tipo)
+  document.getElementById('modal-type-step').style.display = 'none';
+  document.getElementById('modal-ativ-step').style.display = 'block';
+  document.getElementById('modal-res-step').style.display = 'none';
+  // Abrir painel replicar automaticamente
+  const toggle = document.getElementById('rep-toggle');
+  toggle.checked = true;
+  const body = document.getElementById('rep-body');
+  body.classList.add('open');
+  document.getElementById('modal-box').style.maxWidth = '580px';
+  repSelecionadas.clear();
+  initRepEscolas();
+  // Abrir modal
+  document.getElementById('modal-overlay').classList.add('open');
+  // Substituir botão confirmar para modo replicar (só replica, não cria de novo)
+  document.getElementById('modal-box').dataset.replicateFrom = itemId;
+}
+
 function renderProgGrid(escola, ano, turma) {
   const area = document.getElementById('prog-grid-area');
 
@@ -837,7 +866,10 @@ function renderProgGrid(escola, ano, turma) {
         html += `<td${rs} style="background:#c8dff0;border:2px solid rgba(26,92,138,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
           <div class="slot-event">
             <div class="slot-event-name">${escHtml(String(ev.descricao||ev.name||''))}${durLabel}</div>
-            <button class="slot-event-del" onclick="delProgramaFixo('${escHtml(String(ev.id))}',event)" title="Remover">✕</button>
+            <div style="display:flex;gap:4px;margin-top:4px;">
+              <button class="slot-event-rep" onclick="openReplicateModal('${escHtml(String(ev.id))}',event)" title="Replicar para outras turmas" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(26,92,138,0.4);background:rgba(26,92,138,0.1);color:var(--blue);cursor:pointer;font-family:monospace;">↗ replicar</button>
+              <button class="slot-event-del" onclick="delProgramaFixo('${escHtml(String(ev.id))}',event)" title="Remover">✕</button>
+            </div>
           </div>
         </div></td>`;
         }
@@ -967,7 +999,9 @@ function modalClose() {
   if (toggle) toggle.checked = false;
   const body = document.getElementById('rep-body');
   if (body) body.classList.remove('open');
-  document.getElementById('modal-box').style.maxWidth = '';
+  const box = document.getElementById('modal-box');
+  box.style.maxWidth = '';
+  delete box.dataset.replicateFrom;
 }
 
 async function modalConfirm() {
@@ -976,14 +1010,17 @@ async function modalConfirm() {
   if (!descricao) { document.getElementById('modal-descricao').focus(); return; }
   const duracao = document.getElementById('modal-duracao').value.trim();
 
-  // Itens a criar: turma principal + turmas replicadas
-  const turmasAlvo = [
-    { escola: modalPending.escola, ano: modalPending.ano, turma: modalPending.turma }
-  ];
+  // Itens a criar: se vier de "replicar" atividade existente, não inclui a turma de origem
+  const isReplicateFrom = !!document.getElementById('modal-box').dataset.replicateFrom;
+  const turmasAlvo = [];
+  if (!isReplicateFrom) {
+    turmasAlvo.push({ escola: modalPending.escola, ano: modalPending.ano, turma: modalPending.turma });
+  }
   repSelecionadas.forEach(key => {
     const [esc, an, tur] = key.split('|');
     turmasAlvo.push({ escola: esc, ano: an, turma: tur });
   });
+  if (turmasAlvo.length === 0) { modalClose(); return; }
 
   const itens = turmasAlvo.map(t => ({
     id: 'pf_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
