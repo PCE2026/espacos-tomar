@@ -876,7 +876,11 @@ async function consultarDT() {
     }
 
     const inscricoes   = (data.inscricoes   || []).map(i => ({ ...i, tipo:'livre' }));
-    const programaFixo = (data.programaFixo || []).map(i => ({ ...i, tipo:'fixo'  }));
+    // Desduplicar programa fixo pelo mesmo dia+hora (pode haver duplicados da replicação)
+    const programaFixoRaw = (data.programaFixo || []).map(i => ({ ...i, tipo:'fixo' }));
+    const programaFixo = programaFixoRaw.filter((p, i, arr) =>
+      arr.findIndex(x => x.day === p.day && x.time === p.time) === i
+    );
     const todas        = [...inscricoes, ...programaFixo];
 
     const notaHorario = `<div class="dt-nota-horario">📚 Se não tem uma atividade marcada no seu horário, a sua aula decorre como habitualmente.</div>`;
@@ -896,7 +900,11 @@ async function consultarDT() {
     });
 
     const nLivre = inscricoes.length;
-    const nFixo  = programaFixo.length;
+    // Contar outras atividades sem duplicados (mesmo dia+hora)
+    const fixoUnicos = programaFixo.filter((p, i, arr) =>
+      arr.findIndex(x => x.day === p.day && x.time === p.time) === i
+    );
+    const nFixo = fixoUnicos.length;
     let html = `
       <div class="dt-turma-badge">📚 ${year} ${turma} · ${escola} — ${nLivre!==1?nLivre+' inscrições':nLivre+' inscrição'} de lotação limitada + ${nFixo!==1?nFixo+' outras atividades':nFixo+' outra atividade'}</div>
       <div class="dt-legend">
@@ -913,7 +921,7 @@ async function consultarDT() {
         const isFixo = ev.tipo === 'fixo';
         html += `<div class="dt-event-row${isFixo?' fixo':''}">
           <span class="dt-event-time">${ev.time || '—'}</span>
-          <span class="dt-event-name">${ev.name||ev.descricao||''}${ev.duracao ? `<span style="display:block;font-size:11px;color:var(--text3);font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>` : ''}</span>
+          <span class="dt-event-name">${ev.name||ev.descricao||''}${ev.duracao ? `<span style="display:block;font-size:11px;color:var(--text3);font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>` : ''}${isFixo && ev.sinopse ? `<span style="display:block;font-size:12px;color:var(--text2);margin-top:5px;font-style:italic;line-height:1.5">${ev.sinopse}</span>` : ''}</span>
           ${!isFixo && space ? `<span class="dt-event-space">📍 ${space.name}</span>` : ''}
           <span class="dt-event-tipo ${isFixo?'tipo-fixo':'tipo-livre'}">${isFixo?'Outras':'Lotação'}</span>
         </div>`;
