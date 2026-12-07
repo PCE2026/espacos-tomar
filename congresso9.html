@@ -176,7 +176,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 <body>
 
 <div class="header">
-  <a class="header-back" href="index.html">← Voltar</a>
   <div>
     <div class="header-title">Congresso do 9.º Ano</div>
     <div class="header-sub">23 de março de 2027 · Jácome Ratton</div>
@@ -204,7 +203,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
       <div class="fields-row">
         <div class="field">
           <label>Escola</label>
-          <select id="escola" onchange="updateTurmas()">
+          <select id="escola" onchange="updateTurmas(); verificarJaInscrito();">
             <option value="">— escolhe —</option>
             <option value="Jácome Ratton">Jácome Ratton</option>
             <option value="Gualdim Pais">Gualdim Pais</option>
@@ -213,14 +212,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
         </div>
         <div class="field">
           <label>Turma</label>
-          <select id="turma">
+          <select id="turma" onchange="verificarJaInscrito()">
             <option value="">— escolhe escola —</option>
           </select>
         </div>
       </div>
       <div class="field">
         <label>Nome completo</label>
-        <input type="text" id="nome" placeholder="O teu nome completo">
+        <input type="text" id="nome" placeholder="O teu nome completo" onblur="verificarJaInscrito()">
       </div>
     </div>
 
@@ -323,23 +322,31 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
     <!-- Curso favorito (obrigatório) -->
     <div class="card">
       <div class="card-title">💡 O curso ou área que mais me interessa</div>
-      <p class="nota-obrig">* Obrigatório</p>
-      <div class="field field-required" id="field-curso-fav">
-        <label>O curso de que gosto mais é…</label>
-        <div id="curso-fav-hint" style="font-size:12px;color:var(--text2);font-family:monospace;margin-bottom:8px;display:none">
-          <!-- preenchido dinamicamente se o 1.º curso já é o favorito -->
+      <p class="nota-obrig">* Obrigatório (a menos que marques a opção abaixo)</p>
+
+      <!-- Opção "já escolhi" -->
+      <label id="label-ja-escolhi" style="display:flex;align-items:flex-start;gap:10px;background:var(--green-bg);border:1.5px solid var(--green);border-radius:var(--radius);padding:10px 12px;cursor:pointer;margin-bottom:14px">
+        <input type="checkbox" id="chk-ja-escolhi" onchange="toggleCursoFav()" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--green)">
+        <span style="font-size:13px;color:var(--green);font-weight:600;line-height:1.5">
+          As minhas escolhas acima já refletem as áreas que mais me interessam —
+          <span id="chk-label-cursos" style="font-weight:400;font-style:italic"></span>
+        </span>
+      </label>
+
+      <div id="field-curso-fav-wrap">
+        <div class="field field-required" id="field-curso-fav">
+          <label>O curso de que gosto mais é…</label>
+          <textarea id="curso-fav"
+            placeholder="Escreve o nome do curso, da profissão ou das matérias de que mais gostas. Por exemplo: gosto de animais e queria trabalhar com eles; adoro desenhar; interessa-me tudo o que seja computadores…"
+            rows="3"></textarea>
         </div>
-        <textarea id="curso-fav"
-          placeholder="Escreve o nome do curso, da profissão ou das matérias de que mais gostas. Por exemplo: gosto de animais e queria trabalhar com eles; adoro desenhar; interessa-me tudo o que seja computadores…"
-          rows="3"></textarea>
-      </div>
-      <div id="curso-fav-top-msg" style="display:none;font-size:12px;color:var(--green);font-family:monospace;background:var(--green-bg);border-radius:var(--radius);padding:8px 10px;margin-top:4px">
-        ✓ Já escolheste o teu curso favorito como 1.ª opção na lista da manhã!<br>
-        <span style="color:var(--text2)">Podes igualmente escrever mais detalhes aqui se quiseres.</span>
       </div>
     </div>
 
-    <button class="btn-submit" onclick="submeter()">Registar as minhas preferências ✓</button>
+    <div id="aviso-substituir" style="display:none;background:var(--amber-bg);border:1px solid rgba(176,120,0,0.3);border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--amber);font-family:monospace;margin-bottom:12px">
+      ⚠️ Já existe uma resposta tua. Se submeteres agora, a resposta anterior será <strong>substituída</strong>.
+    </div>
+    <button class="btn-submit" id="btn-submeter" onclick="submeter()">Registar as minhas preferências ✓</button>
 
   </div><!-- /form-area -->
 
@@ -380,6 +387,32 @@ const CURSOS_TARDE = {
   'LH':  'Línguas e Humanidades',
   'CSE': 'Ciências Socioeconómicas'
 };
+
+// ── Verificar se já existe resposta (ao preencher nome) ──
+let jaInscrito = false;
+
+async function verificarJaInscrito() {
+  const escola = document.getElementById('escola').value.trim();
+  const turma  = document.getElementById('turma').value.trim();
+  const nome   = document.getElementById('nome').value.trim();
+  if (!escola || !turma || !nome) {
+    jaInscrito = false;
+    document.getElementById('aviso-substituir').style.display = 'none';
+    document.getElementById('btn-submeter').textContent = 'Registar as minhas preferências ✓';
+    return;
+  }
+  try {
+    const url = SCRIPT_URL + '?action=getCongresso9Turma&escola=' + encodeURIComponent(escola) + '&turma=' + encodeURIComponent(turma);
+    const r = await fetch(url);
+    const data = await r.json();
+    const existe = data.alunos && data.alunos.some(a => a.nome.trim().toLowerCase() === nome.toLowerCase());
+    jaInscrito = existe;
+    document.getElementById('aviso-substituir').style.display = existe ? '' : 'none';
+    document.getElementById('btn-submeter').textContent = existe
+      ? 'Substituir a minha resposta anterior ✓'
+      : 'Registar as minhas preferências ✓';
+  } catch(e) { /* silencioso */ }
+}
 
 // ── Turmas ──
 function updateTurmas() {
@@ -546,19 +579,29 @@ function atualizarExtras() {
   document.getElementById('extra-tarde-section').style.display = extraTardeIds.length ? '' : 'none';
 }
 
-// ── Hint curso favorito ──
-// Se o 1.º da lista da manhã coincidir com o que estava antes, mostrar mensagem
+// ── Label dinâmico da checkbox "já escolhi" ──
 function atualizarCursoFavHint() {
   const prioManha = getPrios('prio-manha');
-  const top1 = prioManha[0];
-  const msg = document.getElementById('curso-fav-top-msg');
-  if (top1 && CURSOS_MANHA[top1]) {
-    msg.style.display = '';
-    msg.innerHTML = `✓ Já escolheste <strong>${CURSOS_MANHA[top1]}</strong> como 1.ª opção na lista da manhã!<br>
-      <span style="color:var(--text2)">Podes igualmente escrever mais detalhes ou outro curso aqui em baixo se quiseres.</span>`;
-  } else {
-    msg.style.display = 'none';
+  const prioTarde = getPrios('prio-tarde');
+  const top1M = CURSOS_MANHA[prioManha[0]] || '';
+  const top1T = CURSOS_TARDE[prioTarde[0]] || '';
+  const lbl = document.getElementById('chk-label-cursos');
+  if (lbl) {
+    if (top1M && top1T) lbl.textContent = top1M + ' e ' + top1T + '.';
+    else if (top1M)     lbl.textContent = top1M + '.';
+    else                lbl.textContent = 'as minhas preferências acima.';
   }
+}
+
+// ── Mostrar/esconder campo de texto consoante checkbox ──
+function toggleCursoFav() {
+  const checked = document.getElementById('chk-ja-escolhi').checked;
+  const wrap    = document.getElementById('field-curso-fav-wrap');
+  const field   = document.getElementById('field-curso-fav');
+  wrap.style.display = checked ? 'none' : '';
+  // remover/adicionar asterisco obrigatório
+  field.classList.toggle('field-required', !checked);
+  if (checked) document.getElementById('curso-fav').value = '';
 }
 
 // Inicializar extras e hint
@@ -584,13 +627,16 @@ async function submeter() {
   if (!turma)    { showError('Escolhe a tua turma.'); return; }
   if (!nome)     { showError('Escreve o teu nome completo.'); return; }
 
-  // Curso favorito obrigatório (a menos que tenha o top1 que é o seu favorito E não queira acrescentar nada)
-  // Tornamos obrigatório escrever ALGO — pode ser curto
-  if (!cursoFav) {
-    showError('Por favor preenche o campo "O curso de que gosto mais é…" — pode ser uma palavra, um exemplo, o que quiseres!');
+  const jaEscolheu = document.getElementById('chk-ja-escolhi').checked;
+  if (!jaEscolheu && !cursoFav) {
+    showError('Por favor preenche o campo "O curso de que gosto mais é…" — pode ser uma palavra, um exemplo, o que quiseres! Ou marca a opção "As minhas escolhas acima já refletem as áreas que mais me interessam".');
     document.getElementById('curso-fav').focus();
     return;
   }
+  // Se marcou a checkbox, guardar as escolhas do top como cursoFav
+  const cursoFavFinal = jaEscolheu
+    ? 'Já refletido nas escolhas: ' + (CURSOS_MANHA[getPrios('prio-manha')[0]] || '') + ' / ' + (CURSOS_TARDE[getPrios('prio-tarde')[0]] || '')
+    : cursoFav;
 
   const prioManha  = getPrios('prio-manha');
   const prioTarde  = getPrios('prio-tarde');
@@ -610,7 +656,8 @@ async function submeter() {
         prioTarde:  prioTarde.join(','),
         extraManha: extraManha.join(','),
         extraTarde: extraTarde.join(','),
-        cursoFav
+        cursoFav:   cursoFavFinal,
+        substituir: jaInscrito
       })
     });
     const data = await r.json();
@@ -626,13 +673,24 @@ async function submeter() {
     const det = document.getElementById('success-detail');
     let html = `<p style="margin-bottom:12px">As tuas preferências foram registadas, <strong>${escHtml(nome)}</strong>.</p>`;
     if (data.sessoes && data.sessoes.length) {
+      const principais = data.sessoes.filter(s => !s.extra);
+      const extras     = data.sessoes.filter(s => s.extra);
       html += '<div style="text-align:left;margin-top:12px">';
-      data.sessoes.forEach(s => {
+      principais.forEach(s => {
         html += `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;padding:8px 10px;background:rgba(46,125,94,0.08);border-radius:6px;">
           <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--green);white-space:nowrap">${escHtml(s.hora)}</span>
           <span style="font-size:13px"><strong>${escHtml(s.nome)}</strong><br><span style="font-size:11px;color:var(--text2)">${escHtml(s.sala)}</span></span>
         </div>`;
       });
+      if (extras.length) {
+        html += `<div style="font-size:11px;font-family:monospace;color:var(--amber);font-weight:700;margin:12px 0 6px">Pedidos extra (sujeitos a disponibilidade):</div>`;
+        extras.forEach(s => {
+          html += `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;padding:7px 10px;background:var(--amber-bg);border-radius:6px;border:1px solid rgba(176,120,0,0.2);">
+            <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--amber);white-space:nowrap">${escHtml(s.hora)}</span>
+            <span style="font-size:13px">${escHtml(s.nome.replace(' (pedido extra)',''))}<br><span style="font-size:11px;color:var(--text2)">${escHtml(s.sala)}</span></span>
+          </div>`;
+        });
+      }
       html += '</div>';
     }
     det.innerHTML = html;
