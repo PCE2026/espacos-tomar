@@ -196,6 +196,55 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
 
 @media (max-width:500px) { .form-row { flex-direction: column; } .fg-xs,.fg-md,.fg-lg { width:100%; } .prog-controls { flex-direction: column; } .prog-controls .fg, .prog-controls .fg-xs { min-width: 100%; } }
 
+/* ── CONGRESSO 9.º ANO ── */
+.c9-toolbar { display:flex; gap:8px; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; }
+.c9-subtabs { display:flex; gap:4px; }
+.c9-subtab { padding:8px 20px; font-size:12px; font-family:monospace; background:var(--surface); border:2px solid var(--border2); border-radius:var(--radius); color:var(--text3); cursor:pointer; font-weight:700; transition:all .15s; }
+.c9-subtab:hover { color:var(--text2); border-color:var(--accent); }
+.c9-subtab.active { background:var(--accent-light); border-color:var(--accent); color:var(--accent); }
+.btn-c9-reload { background:var(--surface); border:2px solid var(--border2); border-radius:var(--radius); padding:7px 14px; font-size:12px; font-family:monospace; color:var(--text2); cursor:pointer; transition:all .15s; font-weight:700; }
+.btn-c9-reload:hover { border-color:var(--accent); color:var(--accent); }
+.c9-loading { text-align:center; padding:3rem; font-family:monospace; font-size:13px; color:var(--text3); }
+.c9-empty { text-align:center; padding:2rem; font-family:monospace; font-size:12px; color:var(--text3); background:var(--surface); border-radius:var(--radius-lg); border:1px solid var(--border); }
+/* Por sala */
+.c9-hora-block { margin-bottom:2rem; }
+.c9-hora-title { font-family:monospace; font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.c9-salas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+.c9-sala-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
+.c9-sala-header { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
+.c9-sala-name { font-size:13px; font-weight:700; color:#fff; }
+.c9-sala-count { font-family:monospace; font-size:11px; color:rgba(255,255,255,0.8); }
+.c9-sala-curso { padding:6px 14px; font-size:11px; color:var(--text2); background:var(--surface2); border-bottom:1px solid var(--border); font-style:italic; }
+.c9-sala-alunos { padding:10px 14px; }
+.c9-aluno-row { font-size:12px; color:var(--text); padding:4px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:6px; }
+.c9-aluno-row:last-child { border-bottom:none; }
+.c9-aluno-num { font-family:monospace; font-size:10px; color:var(--text3); width:18px; flex-shrink:0; }
+/* Por turma */
+.c9-turma-block { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:10px; overflow:hidden; }
+.c9-turma-header { padding:12px 16px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; background:var(--surface2); }
+.c9-turma-header:hover { background:var(--surface3); }
+.c9-turma-title { font-size:14px; font-weight:700; color:var(--text); }
+.c9-turma-meta { font-family:monospace; font-size:11px; color:var(--text3); }
+.c9-turma-body { display:none; padding:12px 16px; border-top:1px solid var(--border); }
+.c9-turma-block.open .c9-turma-body { display:block; }
+.c9-aluno-detail { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:8px 12px; margin-bottom:8px; font-size:12px; }
+.c9-aluno-detail:last-child { margin-bottom:0; }
+.c9-aluno-name { font-weight:700; color:var(--text); margin-bottom:4px; }
+.c9-aluno-prio { color:var(--text2); line-height:1.6; }
+/* Cores dos cursos */
+.c9-cor-1  { background:#2563eb; }
+.c9-cor-2  { background:#7c3aed; }
+.c9-cor-3  { background:#db2777; }
+.c9-cor-4  { background:#ea580c; }
+.c9-cor-5  { background:#65a30d; }
+.c9-cor-6  { background:#0891b2; }
+.c9-cor-7  { background:#b45309; }
+.c9-cor-8  { background:#374151; }
+.c9-cor-CT { background:#1d4ed8; }
+.c9-cor-AV { background:#9333ea; }
+.c9-cor-LH { background:#15803d; }
+.c9-cor-CSE{ background:#b91c1c; }
+
 /* ── PANORAMAS ── */
 .pan-subtabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
 .pan-subtab { padding: 8px 20px; font-size: 12px; font-family: monospace; background: var(--surface); border: 2px solid var(--border2); border-radius: var(--radius); color: var(--text3); cursor: pointer; font-weight: 700; transition: all .15s; }
@@ -288,6 +337,7 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
       <button class="main-tab active" id="tab-eventos" onclick="switchTab('eventos')">Lotação limitada</button>
       <button class="main-tab" id="tab-programa" onclick="switchTab('programa')">Outras atividades</button>
       <button class="main-tab" id="tab-panoramas" onclick="switchTab('panoramas')">Panoramas gerais</button>
+      <button class="main-tab" id="tab-congresso9" onclick="switchTab('congresso9')">Congresso 9.º Ano</button>
     </div>
 
     <!-- Secção: Inscrições Livres -->
@@ -327,6 +377,19 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
       <div id="prog-grid-area">
         <div class="prog-empty">Seleciona escola, ano e turma para ver a grelha de horários.</div>
       </div>
+    </div>
+
+    <!-- Secção: Congresso 9.º Ano -->
+    <div id="section-congresso9" style="display:none">
+      <div class="c9-toolbar">
+        <div class="c9-subtabs">
+          <button class="c9-subtab active" id="c9tab-salas" onclick="switchC9Tab('salas')">Por sala</button>
+          <button class="c9-subtab" id="c9tab-turmas" onclick="switchC9Tab('turmas')">Por turma</button>
+        </div>
+        <button class="btn-c9-reload" onclick="loadCongresso9()">↺ Atualizar</button>
+      </div>
+      <div id="c9-salas"></div>
+      <div id="c9-turmas" style="display:none"></div>
     </div>
 
     <!-- Secção: Panoramas Gerais -->
@@ -531,10 +594,13 @@ function switchTab(tab) {
   document.getElementById('tab-eventos').classList.toggle('active', tab==='eventos');
   document.getElementById('tab-programa').classList.toggle('active', tab==='programa');
   document.getElementById('tab-panoramas').classList.toggle('active', tab==='panoramas');
+  document.getElementById('tab-congresso9').classList.toggle('active', tab==='congresso9');
   document.getElementById('section-eventos').style.display = tab==='eventos' ? 'block' : 'none';
   document.getElementById('section-programa').style.display = tab==='programa' ? 'block' : 'none';
   document.getElementById('section-panoramas').style.display = tab==='panoramas' ? 'block' : 'none';
+  document.getElementById('section-congresso9').style.display = tab==='congresso9' ? 'block' : 'none';
   if (tab==='panoramas') initPanoramas();
+  if (tab==='congresso9') loadCongresso9();
 }
 
 // ── Utilitários ──
@@ -1354,6 +1420,178 @@ async function reorderEvents(srcId,targetId,spaceId) {
 }
 
 load();
+
+// ── CONGRESSO 9.º ANO ──
+const C9_CURSOS_MANHA = {
+  '1': 'Técnico/a de Ação Educativa',
+  '2': 'Técnico/a Auxiliar de Saúde',
+  '3': 'Técnico/a de Informática de Gestão',
+  '4': 'Técnico/a de Desporto',
+  '5': 'Técnico/a de Instalações Elétricas',
+  '6': 'Técnico/a de Desenvolvimento de Software',
+  '7': 'Técnico/a de Eletrónica e Automação',
+  '8': 'Técnico/a de Multimédia'
+};
+const C9_CURSOS_TARDE = {
+  'CT': 'Ciências e Tecnologias',
+  'AV': 'Artes Visuais',
+  'LH': 'Línguas e Humanidades',
+  'CSE': 'Ciências Socioeconómicas'
+};
+const C9_COR_MANHA = { '1':'c9-cor-1','2':'c9-cor-2','3':'c9-cor-3','4':'c9-cor-4','5':'c9-cor-5','6':'c9-cor-6','7':'c9-cor-7','8':'c9-cor-8' };
+const C9_COR_TARDE = { 'CT':'c9-cor-CT','AV':'c9-cor-AV','LH':'c9-cor-LH','CSE':'c9-cor-CSE' };
+
+let c9Loaded = false;
+
+async function loadCongresso9() {
+  const salasEl  = document.getElementById('c9-salas');
+  const turmasEl = document.getElementById('c9-turmas');
+  salasEl.innerHTML  = '<div class="c9-loading">A calcular salas…</div>';
+  turmasEl.innerHTML = '<div class="c9-loading">A carregar inscrições…</div>';
+
+  const [rSessoes, rTurmas] = await Promise.all([
+    apiGet({ action: 'getCongresso9Sessoes' }),
+    apiGet({ action: 'getCongresso9Turma' })
+  ]);
+
+  renderC9Salas(rSessoes);
+  renderC9Turmas(rTurmas);
+  c9Loaded = true;
+}
+
+function renderC9Salas(r) {
+  const el = document.getElementById('c9-salas');
+  if (!r || !r.sessoes || !r.sessoes.length) {
+    el.innerHTML = '<div class="c9-empty">Ainda não há inscrições suficientes para criar salas.</div>';
+    return;
+  }
+
+  // Agrupar por hora
+  const porHora = {};
+  r.sessoes.forEach(s => {
+    const k = s.hora;
+    if (!porHora[k]) porHora[k] = [];
+    porHora[k].push(s);
+  });
+
+  let html = '';
+  Object.keys(porHora).sort().forEach(hora => {
+    html += `<div class="c9-hora-block">
+      <div class="c9-hora-title">${escH(hora)}</div>
+      <div class="c9-salas-grid">`;
+
+    porHora[hora].forEach(s => {
+      // Descobrir cor pelo curso
+      let corClass = 'c9-cor-8';
+      // Tentar encontrar ID pelo nome do curso
+      for (const [id, nome] of Object.entries(C9_CURSOS_MANHA)) {
+        if (s.curso && (s.curso.startsWith(nome) || nome.startsWith(s.curso.split(' (')[0]))) {
+          corClass = C9_COR_MANHA[id] || 'c9-cor-8';
+          break;
+        }
+      }
+      for (const [id, nome] of Object.entries(C9_CURSOS_TARDE)) {
+        if (s.curso && s.curso.startsWith(nome)) {
+          corClass = C9_COR_TARDE[id] || 'c9-cor-8';
+          break;
+        }
+      }
+
+      const alunos = s.alunos || [];
+      const extraTag = s.extra ? ' <span style="font-size:10px;background:#fff3cc;color:#b07800;padding:1px 5px;border-radius:3px;margin-left:4px">extra</span>' : '';
+      html += `<div class="c9-sala-card">
+        <div class="c9-sala-header ${corClass}">
+          <span class="c9-sala-name">${escH(s.sala || 'Sala ?')}</span>
+          <span class="c9-sala-count">${alunos.length} aluno${alunos.length!==1?'s':''}</span>
+        </div>
+        <div class="c9-sala-curso">${escH(s.curso || '')}${extraTag}</div>
+        <div class="c9-sala-alunos">`;
+
+      if (!alunos.length) {
+        html += `<div style="font-size:12px;color:var(--text3);font-style:italic">Sem alunos atribuídos</div>`;
+      } else {
+        alunos.forEach((a, i) => {
+          const nomeAluno = typeof a === 'string' ? a : (a.nome || String(a));
+          const turmaAluno = typeof a === 'object' && a.turma ? ` <span style="font-size:10px;color:var(--text3)">(${escH(a.turma)})</span>` : '';
+          html += `<div class="c9-aluno-row">
+            <span class="c9-aluno-num">${i+1}.</span>
+            <span>${escH(nomeAluno)}${turmaAluno}</span>
+          </div>`;
+        });
+      }
+
+      html += `</div></div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+function renderC9Turmas(r) {
+  const el = document.getElementById('c9-turmas');
+  if (!r || !r.alunos || !r.alunos.length) {
+    el.innerHTML = '<div class="c9-empty">Ainda não há inscrições no Congresso 9.º Ano.</div>';
+    return;
+  }
+
+  // Agrupar por escola+turma
+  const grupos = {};
+  r.alunos.forEach(a => {
+    const k = (a.escola||'') + '||' + (a.turma||'');
+    if (!grupos[k]) grupos[k] = { escola: a.escola, turma: a.turma, alunos: [] };
+    grupos[k].alunos.push(a);
+  });
+
+  let html = '';
+  Object.values(grupos).sort((a,b) => {
+    const ec = (a.escola||'').localeCompare(b.escola||'');
+    return ec !== 0 ? ec : (a.turma||'').localeCompare(b.turma||'');
+  }).forEach(g => {
+    const gKey = escH(g.escola + '||' + g.turma).replace(/[^a-z0-9]/gi,'_');
+    html += `<div class="c9-turma-block" id="c9g-${gKey}">
+      <div class="c9-turma-header" onclick="this.closest('.c9-turma-block').classList.toggle('open')">
+        <span class="c9-turma-title">${escH(g.turma||'—')} <span style="font-weight:400;font-size:12px;color:var(--text3)">${escH(g.escola||'')}</span></span>
+        <span class="c9-turma-meta">${g.alunos.length} aluno${g.alunos.length!==1?'s':''} ▼</span>
+      </div>
+      <div class="c9-turma-body">`;
+
+    g.alunos.forEach(a => {
+      const prioManha = (a.prioManha||'').split(',').map(id => {
+        const id2 = id.trim();
+        return C9_CURSOS_MANHA[id2] || id2;
+      }).filter(Boolean).join(' → ');
+      const prioTarde = (a.prioTarde||'').split(',').map(id => {
+        const id2 = id.trim();
+        return C9_CURSOS_TARDE[id2] || id2;
+      }).filter(Boolean).join(' → ');
+
+      html += `<div class="c9-aluno-detail">
+        <div class="c9-aluno-name">${escH(a.nome||'')}</div>
+        <div class="c9-aluno-prio">
+          <span style="font-family:monospace;font-size:10px;color:var(--text3)">MANHÃ:</span> ${escH(prioManha||'—')}<br>
+          <span style="font-family:monospace;font-size:10px;color:var(--text3)">TARDE:</span> ${escH(prioTarde||'—')}
+        </div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+function switchC9Tab(tab) {
+  document.getElementById('c9tab-salas').classList.toggle('active', tab==='salas');
+  document.getElementById('c9tab-turmas').classList.toggle('active', tab==='turmas');
+  document.getElementById('c9-salas').style.display  = tab==='salas'  ? 'block' : 'none';
+  document.getElementById('c9-turmas').style.display = tab==='turmas' ? 'block' : 'none';
+}
+
+function escH(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 
 // ── PANORAMAS ──
 let panoramasInited = false;
