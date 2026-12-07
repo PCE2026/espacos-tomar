@@ -27,6 +27,22 @@
   --red-bg: #fde8e6;
   --radius: 8px;
   --radius-lg: 14px;
+
+  /* Cores dos cursos manhã */
+  --c1: #7b2d8b; --c1-bg: #f3e8f7;
+  --c2: #c0392b; --c2-bg: #fde8e6;
+  --c3: #1a5c8a; --c3-bg: #dceef8;
+  --c4: #2e7d5e; --c4-bg: #d4f0e4;
+  --c5: #b07800; --c5-bg: #fff3cc;
+  --c6: #0f5c5c; --c6-bg: #d4f0ef;
+  --c7: #7a4000; --c7-bg: #fde8d4;
+  --c8: #3a3a8a; --c8-bg: #e8e8f7;
+
+  /* Cores das áreas tarde */
+  --tCT: #1a5c8a; --tCT-bg: #dceef8;
+  --tAV: #7b2d8b; --tAV-bg: #f3e8f7;
+  --tLH: #2e7d5e; --tLH-bg: #d4f0e4;
+  --tCSE: #b07800; --tCSE-bg: #fff3cc;
 }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
@@ -50,12 +66,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 /* ── Form fields ── */
 .field { margin-bottom: 1rem; }
 .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); font-family: monospace; margin-bottom: 6px; letter-spacing: .05em; text-transform: uppercase; }
-.field select, .field input[type=text], .field input[type=email] {
+.field select, .field input[type=text], .field input[type=email], .field textarea {
   width: 100%; padding: 10px 12px; border: 1.5px solid var(--border2); border-radius: var(--radius);
   font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text);
   transition: border-color .15s;
 }
-.field select:focus, .field input:focus { outline: none; border-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.field select:focus, .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
 .fields-row { display: flex; gap: 12px; }
 .fields-row .field { flex: 1; }
 
@@ -64,16 +81,68 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 .prio-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .prio-item {
   display: flex; align-items: center; gap: 10px;
-  background: var(--surface2); border: 1.5px solid var(--border2);
+  border: 1.5px solid var(--border2);
   border-radius: var(--radius); padding: 10px 12px;
   cursor: grab; user-select: none; transition: all .15s;
 }
 .prio-item:active { cursor: grabbing; }
 .prio-item.dragging { opacity: .4; }
-.prio-item.drag-over { border-color: var(--accent); background: var(--accent-light); }
-.prio-num { font-family: monospace; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-light); border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.prio-name { font-size: 13px; font-weight: 500; flex: 1; }
+.prio-item.drag-over { filter: brightness(0.9); }
+.prio-num { font-family: monospace; font-size: 11px; font-weight: 700; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.prio-name { font-size: 13px; font-weight: 600; flex: 1; }
 .prio-handle { font-size: 16px; color: var(--text3); cursor: grab; }
+
+/* Cores por item manhã */
+.prio-item[data-id="1"] { background: var(--c1-bg); border-color: var(--c1); }
+.prio-item[data-id="1"] .prio-num { color: var(--c1); background: rgba(123,45,139,0.12); }
+.prio-item[data-id="2"] { background: var(--c2-bg); border-color: var(--c2); }
+.prio-item[data-id="2"] .prio-num { color: var(--c2); background: rgba(192,57,43,0.12); }
+.prio-item[data-id="3"] { background: var(--c3-bg); border-color: var(--c3); }
+.prio-item[data-id="3"] .prio-num { color: var(--c3); background: rgba(26,92,138,0.12); }
+.prio-item[data-id="4"] { background: var(--c4-bg); border-color: var(--c4); }
+.prio-item[data-id="4"] .prio-num { color: var(--c4); background: rgba(46,125,94,0.12); }
+.prio-item[data-id="5"] { background: var(--c5-bg); border-color: var(--c5); }
+.prio-item[data-id="5"] .prio-num { color: var(--c5); background: rgba(176,120,0,0.12); }
+.prio-item[data-id="6"] { background: var(--c6-bg); border-color: var(--c6); }
+.prio-item[data-id="6"] .prio-num { color: var(--c6); background: rgba(15,92,92,0.12); }
+.prio-item[data-id="7"] { background: var(--c7-bg); border-color: var(--c7); }
+.prio-item[data-id="7"] .prio-num { color: var(--c7); background: rgba(122,64,0,0.12); }
+.prio-item[data-id="8"] { background: var(--c8-bg); border-color: var(--c8); }
+.prio-item[data-id="8"] .prio-num { color: var(--c8); background: rgba(58,58,138,0.12); }
+
+/* Cores por item tarde */
+.prio-item[data-id="CT"] { background: var(--tCT-bg); border-color: var(--tCT); }
+.prio-item[data-id="CT"] .prio-num { color: var(--tCT); background: rgba(26,92,138,0.12); }
+.prio-item[data-id="AV"] { background: var(--tAV-bg); border-color: var(--tAV); }
+.prio-item[data-id="AV"] .prio-num { color: var(--tAV); background: rgba(123,45,139,0.12); }
+.prio-item[data-id="LH"] { background: var(--tLH-bg); border-color: var(--tLH); }
+.prio-item[data-id="LH"] .prio-num { color: var(--tLH); background: rgba(46,125,94,0.12); }
+.prio-item[data-id="CSE"] { background: var(--tCSE-bg); border-color: var(--tCSE); }
+.prio-item[data-id="CSE"] .prio-num { color: var(--tCSE); background: rgba(176,120,0,0.12); }
+
+/* ── Sessões extra (checkboxes) ── */
+.check-list { display: flex; flex-direction: column; gap: 8px; }
+.check-item {
+  display: flex; align-items: center; gap: 10px;
+  border: 1.5px solid var(--border2); border-radius: var(--radius);
+  padding: 10px 12px; cursor: pointer; transition: all .15s;
+}
+.check-item input[type=checkbox] { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
+.check-item-name { font-size: 13px; font-weight: 600; flex: 1; }
+/* Cores check manhã */
+.check-item[data-id="1"] { background: var(--c1-bg); border-color: var(--c1); }
+.check-item[data-id="2"] { background: var(--c2-bg); border-color: var(--c2); }
+.check-item[data-id="3"] { background: var(--c3-bg); border-color: var(--c3); }
+.check-item[data-id="4"] { background: var(--c4-bg); border-color: var(--c4); }
+.check-item[data-id="5"] { background: var(--c5-bg); border-color: var(--c5); }
+.check-item[data-id="6"] { background: var(--c6-bg); border-color: var(--c6); }
+.check-item[data-id="7"] { background: var(--c7-bg); border-color: var(--c7); }
+.check-item[data-id="8"] { background: var(--c8-bg); border-color: var(--c8); }
+/* Cores check tarde */
+.check-item[data-id="CT"] { background: var(--tCT-bg); border-color: var(--tCT); }
+.check-item[data-id="AV"] { background: var(--tAV-bg); border-color: var(--tAV); }
+.check-item[data-id="LH"] { background: var(--tLH-bg); border-color: var(--tLH); }
+.check-item[data-id="CSE"] { background: var(--tCSE-bg); border-color: var(--tCSE); }
 
 /* ── Sessões atribuídas (resultado) ── */
 .resultado-block { background: var(--green-bg); border: 1.5px solid var(--green); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
@@ -97,9 +166,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 .msg-success-title { font-size: 18px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
 .msg-success-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
 .loading { text-align: center; padding: 2rem; color: var(--text2); font-family: monospace; font-size: 13px; display: none; }
-
-/* ── Aviso já inscrito ── */
 .msg-warning { background: var(--amber-bg); border: 1px solid rgba(176,120,0,0.3); color: var(--amber); padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 1rem; font-family: monospace; display: none; }
+
+/* ── Nota obrigatória ── */
+.field-required label::after { content: ' *'; color: var(--red); }
+.nota-obrig { font-size: 11px; color: var(--text3); font-family: monospace; margin-bottom: 1rem; }
 </style>
 </head>
 <body>
@@ -113,7 +184,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 </div>
 
 <div class="main">
-  <div class="section-title">Escolha as tuas sessões</div>
+  <div class="section-title">Escolhe as tuas sessões</div>
   <p class="section-sub">
     Regista as tuas preferências para as sessões do Congresso do 9.º Ano.
     De manhã vais assistir a <strong>3 sessões de cursos profissionais</strong> (uma em cada ronda).
@@ -233,6 +304,41 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
       </ul>
     </div>
 
+    <!-- Sessões extra que gostava de assistir -->
+    <div class="card" id="card-extra">
+      <div class="card-title">➕ Sessões extra que gostava de assistir</div>
+      <div class="prio-intro">
+        Se pudesses assistir a mais sessões além das 3 da manhã e das 2 da tarde, quais escolherias? <strong>Seleciona as que quiseres</strong> (opcional).
+      </div>
+      <div id="extra-manha-section">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);font-family:monospace;margin:0 0 8px">Manhã</div>
+        <div class="check-list" id="extra-manha"></div>
+      </div>
+      <div id="extra-tarde-section" style="margin-top:14px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);font-family:monospace;margin:0 0 8px">Tarde</div>
+        <div class="check-list" id="extra-tarde"></div>
+      </div>
+    </div>
+
+    <!-- Curso favorito (obrigatório) -->
+    <div class="card">
+      <div class="card-title">💡 O curso ou área que mais me interessa</div>
+      <p class="nota-obrig">* Obrigatório</p>
+      <div class="field field-required" id="field-curso-fav">
+        <label>O curso de que gosto mais é…</label>
+        <div id="curso-fav-hint" style="font-size:12px;color:var(--text2);font-family:monospace;margin-bottom:8px;display:none">
+          <!-- preenchido dinamicamente se o 1.º curso já é o favorito -->
+        </div>
+        <textarea id="curso-fav"
+          placeholder="Escreve o nome do curso, da profissão ou das matérias de que mais gostas. Por exemplo: gosto de animais e queria trabalhar com eles; adoro desenhar; interessa-me tudo o que seja computadores…"
+          rows="3"></textarea>
+      </div>
+      <div id="curso-fav-top-msg" style="display:none;font-size:12px;color:var(--green);font-family:monospace;background:var(--green-bg);border-radius:var(--radius);padding:8px 10px;margin-top:4px">
+        ✓ Já escolheste o teu curso favorito como 1.ª opção na lista da manhã!<br>
+        <span style="color:var(--text2)">Podes igualmente escrever mais detalhes aqui se quiseres.</span>
+      </div>
+    </div>
+
     <button class="btn-submit" onclick="submeter()">Registar as minhas preferências ✓</button>
 
   </div><!-- /form-area -->
@@ -257,6 +363,25 @@ const TURMAS_DB = {
   'Santa Iria':    ['A','B','C']
 };
 
+const CURSOS_MANHA = {
+  '1': 'Técnico/a de Ação Educativa',
+  '2': 'Técnico/a Auxiliar de Saúde',
+  '3': 'Técnico/a de Informática de Gestão',
+  '4': 'Técnico/a de Desporto',
+  '5': 'Técnico/a de Instalações Elétricas',
+  '6': 'Técnico/a de Desenvolvimento de Software',
+  '7': 'Técnico/a de Eletrónica e Automação',
+  '8': 'Técnico/a de Multimédia'
+};
+
+const CURSOS_TARDE = {
+  'CT':  'Ciências e Tecnologias',
+  'AV':  'Artes Visuais',
+  'LH':  'Línguas e Humanidades',
+  'CSE': 'Ciências Socioeconómicas'
+};
+
+// ── Turmas ──
 function updateTurmas() {
   const escola = document.getElementById('escola').value;
   const sel = document.getElementById('turma');
@@ -285,6 +410,8 @@ function initDrag(listId) {
       item.classList.remove('dragging');
       list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
       updateNums(list);
+      atualizarExtras();
+      atualizarCursoFavHint();
     });
     item.addEventListener('dragover', e => {
       e.preventDefault();
@@ -314,7 +441,7 @@ function updateNums(list) {
 initDrag('prio-manha');
 initDrag('prio-tarde');
 
-// ── Reorder via toque (mobile) ──
+// ── Touch (mobile) ──
 function initTouch(listId) {
   const list = document.getElementById(listId);
   let touchItem = null, startY = 0, clone = null;
@@ -356,6 +483,8 @@ function initTouch(listId) {
       }
       list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
       updateNums(list);
+      atualizarExtras();
+      atualizarCursoFavHint();
     });
   });
 }
@@ -369,21 +498,104 @@ function getPrios(listId) {
     .map(item => item.dataset.id);
 }
 
+// ── Sessões extra: mostrar apenas as que NÃO estão no top escolhido ──
+// Manhã: top 3 já vão; mostrar as restantes 5
+// Tarde: top 2 já vão; mostrar as restantes 2
+function atualizarExtras() {
+  const prioManha = getPrios('prio-manha');
+  const prioTarde = getPrios('prio-tarde');
+
+  // Top 3 manhã (que serão atribuídas)
+  const top3Manha = new Set(prioManha.slice(0, 3));
+  // Top 2 tarde
+  const top2Tarde = new Set(prioTarde.slice(0, 2));
+
+  // Cursos manhã que ficam de fora
+  const extraManhaIds = prioManha.slice(3); // posições 4-8 na lista atual
+  // Áreas tarde que ficam de fora
+  const extraTardeIds = prioTarde.slice(2); // posições 3-4
+
+  // Render manhã extras
+  const elManha = document.getElementById('extra-manha');
+  elManha.innerHTML = '';
+  extraManhaIds.forEach(id => {
+    if (!CURSOS_MANHA[id]) return;
+    const div = document.createElement('label');
+    div.className = 'check-item';
+    div.dataset.id = id;
+    div.innerHTML = `<input type="checkbox" name="extra-manha" value="${id}">
+      <span class="check-item-name">${CURSOS_MANHA[id]}</span>`;
+    elManha.appendChild(div);
+  });
+
+  // Render tarde extras
+  const elTarde = document.getElementById('extra-tarde');
+  elTarde.innerHTML = '';
+  extraTardeIds.forEach(id => {
+    if (!CURSOS_TARDE[id]) return;
+    const div = document.createElement('label');
+    div.className = 'check-item';
+    div.dataset.id = id;
+    div.innerHTML = `<input type="checkbox" name="extra-tarde" value="${id}">
+      <span class="check-item-name">${CURSOS_TARDE[id]}</span>`;
+    elTarde.appendChild(div);
+  });
+
+  // Se não houver extras, esconder secção
+  document.getElementById('extra-manha-section').style.display = extraManhaIds.length ? '' : 'none';
+  document.getElementById('extra-tarde-section').style.display = extraTardeIds.length ? '' : 'none';
+}
+
+// ── Hint curso favorito ──
+// Se o 1.º da lista da manhã coincidir com o que estava antes, mostrar mensagem
+function atualizarCursoFavHint() {
+  const prioManha = getPrios('prio-manha');
+  const top1 = prioManha[0];
+  const msg = document.getElementById('curso-fav-top-msg');
+  if (top1 && CURSOS_MANHA[top1]) {
+    msg.style.display = '';
+    msg.innerHTML = `✓ Já escolheste <strong>${CURSOS_MANHA[top1]}</strong> como 1.ª opção na lista da manhã!<br>
+      <span style="color:var(--text2)">Podes igualmente escrever mais detalhes ou outro curso aqui em baixo se quiseres.</span>`;
+  } else {
+    msg.style.display = 'none';
+  }
+}
+
+// Inicializar extras e hint
+atualizarExtras();
+atualizarCursoFavHint();
+
+// ── Obter extras selecionados ──
+function getExtras(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(el => el.value);
+}
+
 // ── Submeter ──
 async function submeter() {
-  const escola = document.getElementById('escola').value.trim();
-  const turma  = document.getElementById('turma').value.trim();
-  const nome   = document.getElementById('nome').value.trim();
+  const escola    = document.getElementById('escola').value.trim();
+  const turma     = document.getElementById('turma').value.trim();
+  const nome      = document.getElementById('nome').value.trim();
+  const cursoFav  = document.getElementById('curso-fav').value.trim();
 
   const msgErr = document.getElementById('msg-error');
   msgErr.style.display = 'none';
 
-  if (!escola) { showError('Escolhe a tua escola.'); return; }
-  if (!turma)  { showError('Escolhe a tua turma.'); return; }
-  if (!nome)   { showError('Escreve o teu nome completo.'); return; }
+  if (!escola)   { showError('Escolhe a tua escola.'); return; }
+  if (!turma)    { showError('Escolhe a tua turma.'); return; }
+  if (!nome)     { showError('Escreve o teu nome completo.'); return; }
 
-  const prioManha = getPrios('prio-manha');
-  const prioTarde = getPrios('prio-tarde');
+  // Curso favorito obrigatório (a menos que tenha o top1 que é o seu favorito E não queira acrescentar nada)
+  // Tornamos obrigatório escrever ALGO — pode ser curto
+  if (!cursoFav) {
+    showError('Por favor preenche o campo "O curso de que gosto mais é…" — pode ser uma palavra, um exemplo, o que quiseres!');
+    document.getElementById('curso-fav').focus();
+    return;
+  }
+
+  const prioManha  = getPrios('prio-manha');
+  const prioTarde  = getPrios('prio-tarde');
+  const extraManha = getExtras('extra-manha');
+  const extraTarde = getExtras('extra-tarde');
 
   document.getElementById('form-area').style.display = 'none';
   document.getElementById('loading').style.display = 'block';
@@ -392,10 +604,13 @@ async function submeter() {
     const r = await fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify({
-        action: 'submeterCongresso9',
+        action:     'submeterCongresso9',
         escola, turma, nome,
-        prioManha: prioManha.join(','),
-        prioTarde: prioTarde.join(',')
+        prioManha:  prioManha.join(','),
+        prioTarde:  prioTarde.join(','),
+        extraManha: extraManha.join(','),
+        extraTarde: extraTarde.join(','),
+        cursoFav
       })
     });
     const data = await r.json();
@@ -409,7 +624,7 @@ async function submeter() {
 
     // Mostrar sucesso com sessões atribuídas
     const det = document.getElementById('success-detail');
-    let html = `<p style="margin-bottom:12px">As tuas sessões foram registadas, <strong>${escHtml(nome)}</strong>.</p>`;
+    let html = `<p style="margin-bottom:12px">As tuas preferências foram registadas, <strong>${escHtml(nome)}</strong>.</p>`;
     if (data.sessoes && data.sessoes.length) {
       html += '<div style="text-align:left;margin-top:12px">';
       data.sessoes.forEach(s => {
