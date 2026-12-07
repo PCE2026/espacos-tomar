@@ -3,1432 +3,374 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Organizador — Semana Cultural Tomar 2027</title>
+<title>Congresso 9.º Ano — Semana Cultural Tomar 2027</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  /* Paleta pastel fundo verde claro */
-  --bg: #edf7f2;           /* verde muito claro */
+  --bg: #f0f4f8;
   --surface: #ffffff;
-  --surface2: #dff0e8;     /* verde pastel */
-  --surface3: #cce6da;
-  --border: rgba(10,60,40,0.10);
-  --border2: rgba(10,60,40,0.20);
-
-  --text: #0d2b40;         /* azul muito escuro */
-  --text2: #2d6080;
-  --text3: #7aaabb;
-
-  --accent: #c9920a;       /* amarelo escuro (botões principais) */
-  --accent2: #a37208;
-  --accent-light: #fef3cc; /* amarelo pastel */
-
+  --surface2: #e8eef4;
+  --border: rgba(10,40,80,0.10);
+  --border2: rgba(10,40,80,0.20);
+  --text: #0d2040;
+  --text2: #3a5a80;
+  --text3: #8aaabb;
+  --accent: #1a5c8a;
+  --accent-light: #dceef8;
+  --accent2: #0f3f63;
   --green: #2e7d5e;
   --green-bg: #d4f0e4;
-  --green-dark: #1a4d38;
-
   --amber: #b07800;
   --amber-bg: #fff3cc;
-
   --red: #c0392b;
   --red-bg: #fde8e6;
+  --radius: 8px;
+  --radius-lg: 14px;
 
-  --blue: #1a5c8a;
-  --blue-bg: #dceef8;
+  /* Cores dos cursos manhã */
+  --c1: #7b2d8b; --c1-bg: #f3e8f7;
+  --c2: #c0392b; --c2-bg: #fde8e6;
+  --c3: #1a5c8a; --c3-bg: #dceef8;
+  --c4: #2e7d5e; --c4-bg: #d4f0e4;
+  --c5: #b07800; --c5-bg: #fff3cc;
+  --c6: #0f5c5c; --c6-bg: #d4f0ef;
+  --c7: #7a4000; --c7-bg: #fde8d4;
+  --c8: #3a3a8a; --c8-bg: #e8e8f7;
 
-  --pink: #e8a0b0;
-  --pink-bg: #fdf0f3;
-
-  --radius: 8px; --radius-lg: 14px;
+  /* Cores das áreas tarde */
+  --tCT: #1a5c8a; --tCT-bg: #dceef8;
+  --tAV: #7b2d8b; --tAV-bg: #f3e8f7;
+  --tLH: #2e7d5e; --tLH-bg: #d4f0e4;
+  --tCSE: #b07800; --tCSE-bg: #fff3cc;
 }
-body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; }
-#login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; background: var(--bg); }
-.login-wrap { width: 100%; max-width: 360px; background: var(--surface); border: 2px solid var(--border2); border-radius: var(--radius-lg); padding: 2rem; box-shadow: 0 8px 32px rgba(10,60,40,.10); }
-.login-eyebrow { font-family: monospace; font-size: 11px; letter-spacing: .15em; color: var(--green); text-transform: uppercase; margin-bottom: 1.5rem; }
-.login-title { font-size: 26px; font-weight: 400; line-height: 1.2; margin-bottom: 2rem; color: var(--text); }
-.login-title em { font-style: italic; color: var(--accent); }
-.field-label { font-family: monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; display: block; font-weight: 700; }
-.field-input { width: 100%; background: var(--surface2); border: 2px solid var(--border2); border-radius: var(--radius); padding: 12px 14px; font-size: 16px; color: var(--text); font-family: monospace; transition: border-color .2s; }
-.field-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
-.btn-login { width: 100%; margin-top: 1rem; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: 13px; font-size: 14px; font-weight: 700; font-family: monospace; text-transform: uppercase; cursor: pointer; }
-.btn-login:hover { background: var(--accent2); }
-.login-error { font-size: 12px; color: var(--red); margin-top: 8px; display: none; font-family: monospace; }
-.login-error.show { display: block; }
-#app-screen { display: none; min-height: 100vh; }
-.topbar { background: var(--surface); border-bottom: 2px solid var(--border2); padding: 0 1.5rem; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(10,60,40,.07); }
-.topbar-brand { font-family: monospace; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--green); font-weight: 700; }
-.topbar-info { font-size: 13px; color: var(--text3); }
-.btn-out { background: none; border: 2px solid var(--border2); border-radius: var(--radius); padding: 6px 16px; font-size: 13px; color: var(--text2); cursor: pointer; font-family: monospace; transition: all .15s; font-weight: 700; }
-.btn-out:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
-.main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-/* Tabs principais */
-.main-tabs { display: flex; gap: 0; margin-bottom: 2rem; border-bottom: 1px solid var(--border); }
-.main-tab { padding: 10px 22px; font-size: 13px; font-family: monospace; background: none; border: none; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
-.main-tab:hover { color: var(--text2); }
-.main-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* ── Header ── */
+.header { background: var(--surface); border-bottom: 1px solid var(--border2); padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+.header-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.header-sub { font-size: 12px; color: var(--text2); font-family: monospace; }
+.header-back { font-size: 12px; color: var(--accent); text-decoration: none; font-family: monospace; }
+.header-back:hover { text-decoration: underline; }
 
-/* ── SECÇÃO EVENTOS ── */
-.day-tabs { display: flex; gap: 4px; margin-bottom: 2rem; border-bottom: 1px solid var(--border); }
-.day-tab { padding: 10px 20px; font-size: 13px; font-family: monospace; background: none; border: none; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
-.day-tab:hover { color: var(--text2); }
-.day-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-.space-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 12px; overflow: hidden; }
-.space-head { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; cursor: pointer; gap: 12px; }
-.space-head:hover { background: var(--surface2); }
-.space-name { font-size: 14px; color: var(--text); }
-.space-cap-tag { font-family: monospace; font-size: 11px; color: var(--text3); background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; }
-.space-right { display: flex; align-items: center; gap: 10px; }
-.space-stats { font-family: monospace; font-size: 11px; color: var(--text3); }
-.chevron { color: var(--text3); font-size: 10px; transition: transform .2s; }
-.space-card.open .chevron { transform: rotate(180deg); }
-.space-body { display: none; border-top: 1px solid var(--border); }
-.space-card.open .space-body { display: block; }
-.events-section { padding: 1rem 1.25rem; }
-.drag-hint { font-family: monospace; font-size: 10px; color: var(--text3); margin-bottom: 8px; }
-.ev-row { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 6px; cursor: grab; user-select: none; transition: opacity .15s, border-color .15s; }
-.ev-row-top { display: flex; align-items: center; gap: 10px; }
-.ev-row.dragging { opacity: .35; }
-.ev-row.drag-over { border-color: var(--accent); background: var(--surface3); }
-.drag-handle { color: var(--text3); font-size: 14px; flex-shrink: 0; }
-.ev-time { font-family: monospace; font-size: 12px; color: var(--accent); width: 48px; flex-shrink: 0; }
-.ev-name { flex: 1; font-size: 13px; color: var(--text); }
-.ev-synopsis { font-size: 12px; color: var(--text2); margin-top: 6px; padding: 6px 10px; background: var(--surface3); border-radius: 4px; border-left: 2px solid var(--accent2); font-style: italic; line-height: 1.5; margin-left: 24px; }
-.ev-badge { font-family: monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
-.badge-ok { background: var(--green-bg); color: var(--green); }
-.badge-warn { background: var(--amber-bg); color: var(--amber); }
-.badge-full { background: var(--red-bg); color: var(--red); }
-.ev-del { background: none; border: 1px solid transparent; border-radius: var(--radius); padding: 4px 8px; font-size: 11px; color: var(--text3); cursor: pointer; transition: all .15s; flex-shrink: 0; }
-.ev-del:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
-.no-events { font-family: monospace; font-size: 12px; color: var(--text3); padding: 4px 0 12px; }
-.add-form { border-top: 1px solid var(--border); padding: 1rem 1.25rem; background: var(--surface2); }
-.add-form-title { font-family: monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
-.conflict-alert { background: var(--red-bg); border: 1px solid var(--red); border-radius: var(--radius); padding: 7px 11px; font-size: 11px; color: var(--red); font-family: monospace; margin-bottom: 8px; display: none; }
-.conflict-alert.show { display: block; }
-.form-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
-.form-row-full { margin-top: 8px; }
-.fg { display: flex; flex-direction: column; gap: 5px; }
-.fg-xs { width: 62px; }
-.fg-md { width: 120px; }
-.fg-lg { flex: 1; min-width: 180px; }
-.fg-full { width: 100%; }
-.fl { font-family: monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
-.fi { background: var(--surface3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 8px 6px; font-size: 13px; color: var(--text); font-family: monospace; transition: border-color .15s; width: 100%; text-align: center; }
-.fi:focus { outline: none; border-color: var(--accent); }
-.fi-text { text-align: left; font-family: inherit; }
-.fi-area { text-align: left; font-family: inherit; resize: vertical; min-height: 60px; line-height: 1.5; }
-.fi-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
-.time-sep { color: var(--accent); font-size: 20px; font-weight: bold; align-self: flex-end; padding-bottom: 7px; line-height: 1; }
-.btn-add { background: var(--accent); color: #0f0f0f; border: none; border-radius: var(--radius); padding: 9px 18px; font-size: 12px; font-weight: 700; font-family: monospace; text-transform: uppercase; cursor: pointer; white-space: nowrap; align-self: flex-end; }
-.btn-add:hover { background: var(--accent2); }
-.occ-bar { height: 3px; background: var(--surface3); margin: 0 1.25rem 1rem; border-radius: 2px; overflow: hidden; }
-.occ-fill { height: 100%; border-radius: 2px; transition: width .3s; }
-.fill-ok { background: var(--green); }
-.fill-warn { background: var(--amber); }
-.fill-over { background: var(--red); }
+/* ── Main ── */
+.main { max-width: 680px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.section-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.section-sub { font-size: 14px; color: var(--text2); margin-bottom: 2rem; line-height: 1.6; }
 
-/* ── SECÇÃO PROGRAMA FIXO ── */
-.prog-controls { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-.prog-controls .fg { min-width: 140px; }
-.prog-controls .fg-xs { min-width: 70px; max-width: 90px; }
-.btn-prog-load { background: var(--accent); color: #0f0f0f; border: none; border-radius: var(--radius); padding: 9px 18px; font-size: 12px; font-weight: 700; font-family: monospace; cursor: pointer; white-space: nowrap; align-self: flex-end; }
-.btn-prog-load:hover { background: var(--accent2); }
+/* ── Card ── */
+.card { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+.card-title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); font-family: monospace; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.card-title .badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 700; letter-spacing: 0; text-transform: none; }
 
-/* Grelha de horário */
-.prog-grid-wrap { overflow-x: auto; }
-.prog-grid { border-collapse: collapse; width: 100%; min-width: 520px; }
-.prog-grid th { background: var(--surface); border: 1px solid var(--border2); padding: 8px 10px; font-family: monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); text-align: center; font-weight: 400; }
-.prog-grid th.day-col { color: var(--accent); font-weight: 700; min-width: 160px; }
-.prog-grid td { border: 1px solid var(--border); padding: 0; vertical-align: top; min-width: 160px; }
-.prog-grid td.time-cell { background: var(--surface); padding: 10px; font-family: monospace; font-size: 11px; color: var(--text3); white-space: nowrap; text-align: right; min-width: 90px; }
-.slot-cell { min-height: 52px; padding: 6px; position: relative; cursor: pointer; transition: background .15s; }
-.slot-cell:hover { background: var(--surface3); }
-.slot-cell.has-event { cursor: default; }
-.slot-cell.has-event:hover { background: transparent; }
-.slot-empty-hint { font-family: monospace; font-size: 10px; color: var(--text3); opacity: 0; transition: opacity .15s; text-align: center; padding: 16px 0 10px; }
-.slot-cell:hover .slot-empty-hint { opacity: 1; }
-.slot-event { background: #c8dff0; border: 2px solid rgba(26,92,138,0.6); border-radius: 6px; padding: 6px 8px; position: relative; height: 100%; box-shadow: 0 2px 6px rgba(26,92,138,0.18); }
-.slot-event-name { font-size: 12px; color: var(--blue); line-height: 1.4; }
-.slot-event-del { position: absolute; top: 4px; right: 4px; background: none; border: none; color: var(--text3); cursor: pointer; font-size: 11px; padding: 2px 4px; border-radius: 4px; transition: all .15s; line-height: 1; }
-.slot-event-del:hover { color: var(--red); background: var(--red-bg); }
-.prog-loading { text-align: center; padding: 3rem; font-family: monospace; font-size: 13px; color: var(--text3); }
-.prog-empty { text-align: center; padding: 2rem; font-family: monospace; font-size: 12px; color: var(--text3); background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); }
+/* ── Form fields ── */
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); font-family: monospace; margin-bottom: 6px; letter-spacing: .05em; text-transform: uppercase; }
+.field select, .field input[type=text], .field input[type=email], .field textarea {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border2); border-radius: var(--radius);
+  font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text);
+  transition: border-color .15s;
+}
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.field select:focus, .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+.fields-row { display: flex; gap: 12px; }
+.fields-row .field { flex: 1; }
 
-/* Modal */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1rem; }
-.modal-overlay.open { display: flex; }
-.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 1.5rem; width: 100%; max-width: 420px; }
-.modal-title { font-size: 16px; margin-bottom: 4px; }
-.modal-sub { font-family: monospace; font-size: 11px; color: var(--text3); margin-bottom: 1.25rem; }
-.modal-field { margin-bottom: 1rem; }
-.modal-label { font-family: monospace; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; display: block; }
-.modal-input { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; color: var(--text); font-family: inherit; transition: border-color .15s; }
-.modal-input:focus { outline: none; border-color: var(--accent); }
-.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
-.btn-modal-cancel { background: none; border: 1px solid var(--border2); border-radius: var(--radius); padding: 9px 18px; font-size: 13px; color: var(--text2); cursor: pointer; font-family: monospace; transition: all .15s; }
-.btn-modal-cancel:hover { border-color: var(--text2); }
-.btn-modal-ok { background: var(--accent); color: #0f0f0f; border: none; border-radius: var(--radius); padding: 9px 18px; font-size: 13px; font-weight: 700; font-family: monospace; cursor: pointer; }
-.btn-modal-ok:hover { background: var(--accent2); }
-/* Escolha de tipo no modal */
-.modal-type-btns { display: flex; gap: 10px; margin-bottom: 1.25rem; }
-.modal-type-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px; border-radius: var(--radius); border: 2px solid var(--border2); background: var(--surface2); cursor: pointer; transition: all .15s; font-family: monospace; font-size: 12px; color: var(--text2); }
-.modal-type-btn:hover { border-color: var(--accent); color: var(--text); }
-.modal-type-btn.selected-ativ { border-color: var(--accent); background: rgba(74,183,195,0.1); color: var(--text); }
-.modal-type-btn.selected-res { border-color: #e05555; background: rgba(224,85,85,0.1); color: var(--text); }
-.modal-type-btn-icon { font-size: 22px; }
-/* Célula reservada */
-.slot-reservado { background: #fde8e8; border: 2px solid rgba(192,57,43,0.5); border-radius: 6px; padding: 6px 8px; height: 100%; display: flex; align-items: center; gap: 6px; }
-.slot-reservado-label { font-size: 11px; color: #c0392b; font-family: monospace; font-weight: 600; line-height: 1.3; }
-.slot-reservado-del { margin-left: auto; background: none; border: none; color: rgba(192,57,43,0.5); cursor: pointer; font-size: 11px; padding: 2px 4px; border-radius: 4px; transition: all .15s; }
-.slot-reservado-del:hover { color: #c0392b; background: rgba(192,57,43,0.1); }
+/* ── Prioridades drag ── */
+.prio-intro { font-size: 12px; color: var(--text2); font-family: monospace; margin-bottom: 10px; background: var(--accent-light); padding: 8px 10px; border-radius: var(--radius); border-left: 3px solid var(--accent); }
+.prio-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.prio-item {
+  display: flex; align-items: center; gap: 10px;
+  border: 1.5px solid var(--border2);
+  border-radius: var(--radius); padding: 10px 12px;
+  cursor: grab; user-select: none; transition: all .15s;
+}
+.prio-item:active { cursor: grabbing; }
+.prio-item.dragging { opacity: .4; }
+.prio-item.drag-over { filter: brightness(0.9); }
+.prio-num { font-family: monospace; font-size: 11px; font-weight: 700; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.prio-name { font-size: 13px; font-weight: 600; flex: 1; }
+.prio-handle { font-size: 16px; color: var(--text3); cursor: grab; }
 
-.toast { position: fixed; bottom: 24px; right: 24px; background: var(--accent); color: #0f0f0f; padding: 10px 18px; border-radius: var(--radius); font-size: 12px; font-family: monospace; font-weight: 700; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 9999; }
-.toast.show { opacity: 1; }
+/* Cores por item manhã */
+.prio-item[data-id="1"] { background: var(--c1-bg); border-color: var(--c1); }
+.prio-item[data-id="1"] .prio-num { color: var(--c1); background: rgba(123,45,139,0.12); }
+.prio-item[data-id="2"] { background: var(--c2-bg); border-color: var(--c2); }
+.prio-item[data-id="2"] .prio-num { color: var(--c2); background: rgba(192,57,43,0.12); }
+.prio-item[data-id="3"] { background: var(--c3-bg); border-color: var(--c3); }
+.prio-item[data-id="3"] .prio-num { color: var(--c3); background: rgba(26,92,138,0.12); }
+.prio-item[data-id="4"] { background: var(--c4-bg); border-color: var(--c4); }
+.prio-item[data-id="4"] .prio-num { color: var(--c4); background: rgba(46,125,94,0.12); }
+.prio-item[data-id="5"] { background: var(--c5-bg); border-color: var(--c5); }
+.prio-item[data-id="5"] .prio-num { color: var(--c5); background: rgba(176,120,0,0.12); }
+.prio-item[data-id="6"] { background: var(--c6-bg); border-color: var(--c6); }
+.prio-item[data-id="6"] .prio-num { color: var(--c6); background: rgba(15,92,92,0.12); }
+.prio-item[data-id="7"] { background: var(--c7-bg); border-color: var(--c7); }
+.prio-item[data-id="7"] .prio-num { color: var(--c7); background: rgba(122,64,0,0.12); }
+.prio-item[data-id="8"] { background: var(--c8-bg); border-color: var(--c8); }
+.prio-item[data-id="8"] .prio-num { color: var(--c8); background: rgba(58,58,138,0.12); }
 
-/* Legenda */
-.legend { display: flex; gap: 16px; margin-bottom: 1rem; flex-wrap: wrap; }
-.legend-item { display: flex; align-items: center; gap: 6px; font-family: monospace; font-size: 11px; color: var(--text3); }
-.legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
-.legend-dot.fixo { background: #c8dff0; border: 1px solid rgba(26,92,138,0.3); }
+/* Cores por item tarde */
+.prio-item[data-id="CT"] { background: var(--tCT-bg); border-color: var(--tCT); }
+.prio-item[data-id="CT"] .prio-num { color: var(--tCT); background: rgba(26,92,138,0.12); }
+.prio-item[data-id="AV"] { background: var(--tAV-bg); border-color: var(--tAV); }
+.prio-item[data-id="AV"] .prio-num { color: var(--tAV); background: rgba(123,45,139,0.12); }
+.prio-item[data-id="LH"] { background: var(--tLH-bg); border-color: var(--tLH); }
+.prio-item[data-id="LH"] .prio-num { color: var(--tLH); background: rgba(46,125,94,0.12); }
+.prio-item[data-id="CSE"] { background: var(--tCSE-bg); border-color: var(--tCSE); }
+.prio-item[data-id="CSE"] .prio-num { color: var(--tCSE); background: rgba(176,120,0,0.12); }
 
-@media (max-width:500px) { .form-row { flex-direction: column; } .fg-xs,.fg-md,.fg-lg { width:100%; } .prog-controls { flex-direction: column; } .prog-controls .fg, .prog-controls .fg-xs { min-width: 100%; } }
+/* ── Sessões extra (checkboxes) ── */
+.check-list { display: flex; flex-direction: column; gap: 8px; }
+.check-item {
+  display: flex; align-items: center; gap: 10px;
+  border: 1.5px solid var(--border2); border-radius: var(--radius);
+  padding: 10px 12px; cursor: pointer; transition: all .15s;
+}
+.check-item input[type=checkbox] { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
+.check-item-name { font-size: 13px; font-weight: 600; flex: 1; }
+/* Cores check manhã */
+.check-item[data-id="1"] { background: var(--c1-bg); border-color: var(--c1); }
+.check-item[data-id="2"] { background: var(--c2-bg); border-color: var(--c2); }
+.check-item[data-id="3"] { background: var(--c3-bg); border-color: var(--c3); }
+.check-item[data-id="4"] { background: var(--c4-bg); border-color: var(--c4); }
+.check-item[data-id="5"] { background: var(--c5-bg); border-color: var(--c5); }
+.check-item[data-id="6"] { background: var(--c6-bg); border-color: var(--c6); }
+.check-item[data-id="7"] { background: var(--c7-bg); border-color: var(--c7); }
+.check-item[data-id="8"] { background: var(--c8-bg); border-color: var(--c8); }
+/* Cores check tarde */
+.check-item[data-id="CT"] { background: var(--tCT-bg); border-color: var(--tCT); }
+.check-item[data-id="AV"] { background: var(--tAV-bg); border-color: var(--tAV); }
+.check-item[data-id="LH"] { background: var(--tLH-bg); border-color: var(--tLH); }
+.check-item[data-id="CSE"] { background: var(--tCSE-bg); border-color: var(--tCSE); }
 
-/* ── CONGRESSO 9.º ANO ── */
-.c9-toolbar { display:flex; gap:8px; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; }
-.c9-subtabs { display:flex; gap:4px; }
-.c9-subtab { padding:8px 20px; font-size:12px; font-family:monospace; background:var(--surface); border:2px solid var(--border2); border-radius:var(--radius); color:var(--text3); cursor:pointer; font-weight:700; transition:all .15s; }
-.c9-subtab:hover { color:var(--text2); border-color:var(--accent); }
-.c9-subtab.active { background:var(--accent-light); border-color:var(--accent); color:var(--accent); }
-.btn-c9-reload { background:var(--surface); border:2px solid var(--border2); border-radius:var(--radius); padding:7px 14px; font-size:12px; font-family:monospace; color:var(--text2); cursor:pointer; transition:all .15s; font-weight:700; }
-.btn-c9-reload:hover { border-color:var(--accent); color:var(--accent); }
-.c9-loading { text-align:center; padding:3rem; font-family:monospace; font-size:13px; color:var(--text3); }
-.c9-empty { text-align:center; padding:2rem; font-family:monospace; font-size:12px; color:var(--text3); background:var(--surface); border-radius:var(--radius-lg); border:1px solid var(--border); }
-/* Por sala */
-.c9-hora-block { margin-bottom:2rem; }
-.c9-hora-title { font-family:monospace; font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
-.c9-salas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
-.c9-sala-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
-.c9-sala-header { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; }
-.c9-sala-name { font-size:13px; font-weight:700; color:#fff; }
-.c9-sala-count { font-family:monospace; font-size:11px; color:rgba(255,255,255,0.8); }
-.c9-sala-curso { padding:6px 14px; font-size:11px; color:var(--text2); background:var(--surface2); border-bottom:1px solid var(--border); font-style:italic; }
-.c9-sala-alunos { padding:10px 14px; }
-.c9-aluno-row { font-size:12px; color:var(--text); padding:4px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:6px; }
-.c9-aluno-row:last-child { border-bottom:none; }
-.c9-aluno-num { font-family:monospace; font-size:10px; color:var(--text3); width:18px; flex-shrink:0; }
-/* Por turma */
-.c9-escola-bloco { margin-bottom:2rem; }
-.c9-escola-titulo { font-family:monospace; font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.12em; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--border2); }
-.c9-turma-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:14px; overflow:hidden; }
-.c9-turma-card-head { background:var(--surface2); padding:10px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
-.c9-turma-card-label { font-size:15px; font-weight:700; color:var(--text); }
-.c9-turma-card-count { font-family:monospace; font-size:11px; background:var(--surface3); border:1px solid var(--border2); border-radius:4px; padding:2px 8px; color:var(--text2); }
-.c9-turma-tabela { width:100%; border-collapse:collapse; font-size:12px; }
-.c9-turma-tabela th { background:var(--surface3); font-family:monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); padding:7px 12px; text-align:left; border-bottom:1px solid var(--border2); font-weight:700; }
-.c9-turma-tabela td { padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; color:var(--text); }
-.c9-turma-tabela tr:last-child td { border-bottom:none; }
-.c9-turma-tabela tr:hover td { background:var(--surface2); }
-.c9-td-nome { font-weight:600; color:var(--text); white-space:nowrap; width:160px; }
-.c9-prio-lista { display:flex; flex-direction:column; gap:3px; }
-.c9-prio-item { display:flex; align-items:center; gap:6px; }
-.c9-prio-num { font-family:monospace; font-size:10px; color:#fff; border-radius:3px; width:16px; height:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:700; }
-.c9-prio-nome { color:var(--text2); font-size:12px; }
-.c9-prio-top { color:var(--text); font-weight:600; }
-/* Cores dos cursos */
-.c9-cor-1  { background:#2563eb; }
-.c9-cor-2  { background:#7c3aed; }
-.c9-cor-3  { background:#db2777; }
-.c9-cor-4  { background:#ea580c; }
-.c9-cor-5  { background:#65a30d; }
-.c9-cor-6  { background:#0891b2; }
-.c9-cor-7  { background:#b45309; }
-.c9-cor-8  { background:#374151; }
-.c9-cor-CT { background:#1d4ed8; }
-.c9-cor-AV { background:#9333ea; }
-.c9-cor-LH { background:#15803d; }
-.c9-cor-CSE{ background:#b91c1c; }
+/* ── Sessões atribuídas (resultado) ── */
+.resultado-block { background: var(--green-bg); border: 1.5px solid var(--green); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+.resultado-title { font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 1rem; font-family: monospace; }
+.sessao-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(46,125,94,0.2); }
+.sessao-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.sessao-hora { font-family: monospace; font-size: 12px; font-weight: 700; color: var(--green); background: rgba(46,125,94,0.1); padding: 3px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+.sessao-info { flex: 1; }
+.sessao-nome { font-size: 13px; font-weight: 600; }
+.sessao-sala { font-size: 11px; color: var(--text2); font-family: monospace; margin-top: 2px; }
 
-/* ── PANORAMAS ── */
-.pan-subtabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
-.pan-subtab { padding: 8px 20px; font-size: 12px; font-family: monospace; background: var(--surface); border: 2px solid var(--border2); border-radius: var(--radius); color: var(--text3); cursor: pointer; font-weight: 700; transition: all .15s; }
-.pan-subtab:hover { color: var(--text2); border-color: var(--accent); }
-.pan-subtab.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
-.pan-controls { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.5rem; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-.pan-controls .fg { min-width: 260px; }
-.pan-loading { text-align: center; padding: 2rem; color: var(--text3); font-family: monospace; font-size: 12px; }
-/* Panorama espaço */
-.pan-day-block { margin-bottom: 1.5rem; }
-.pan-day-title { font-size: 12px; font-family: monospace; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-.pan-ev-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 6px; }
-.pan-ev-time { font-family: monospace; font-size: 12px; color: var(--accent); width: 52px; flex-shrink: 0; }
-.pan-ev-name { flex: 1; font-size: 13px; color: var(--text); }
-.pan-ev-dur { font-family: monospace; font-size: 11px; color: var(--text3); }
-.pan-ev-badge { font-family: monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; background: var(--surface2); color: var(--text2); flex-shrink: 0; }
-.pan-ev-insc { font-family: monospace; font-size: 11px; color: var(--text2); flex-shrink: 0; }
-.pan-empty { text-align: center; padding: 2.5rem; color: var(--text3); font-size: 13px; font-style: italic; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-/* Panorama escola — grelha de turmas */
-.escola-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.turma-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
-.turma-card-head { background: var(--surface2); padding: 10px 14px; }
-.turma-card-title { font-size: 13px; font-weight: 700; color: var(--text); }
-.turma-card-body { padding: 10px 14px; }
-.turma-ev-item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
-.turma-ev-item:last-child { border-bottom: none; }
-.turma-ev-day { font-family: monospace; color: var(--text3); font-size: 11px; white-space: nowrap; flex-shrink: 0; width: 38px; }
-.turma-ev-time { font-family: monospace; color: var(--accent); font-size: 11px; white-space: nowrap; flex-shrink: 0; width: 42px; }
-.turma-ev-name { color: var(--text); flex: 1; }
-.turma-ev-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
-.turma-ev-dot.livre { background: var(--green); }
-.turma-ev-dot.fixo { background: var(--blue); }
-.turma-no-ev { color: var(--text3); font-style: italic; font-size: 12px; padding: 4px 0; }
+/* ── Botão submit ── */
+.btn-submit { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s; }
+.btn-submit:hover { background: var(--accent2); }
+.btn-submit:disabled { background: var(--text3); cursor: not-allowed; }
 
-/* ── SINOPSE POPUP ── */
-.sinopse-popup { position:fixed; z-index:9999; background:var(--surface); border:1px solid var(--border2); border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.15); padding:12px 14px; max-width:280px; font-family:monospace; font-size:12px; line-height:1.6; color:var(--text); pointer-events:none; }
-.sinopse-popup-title { font-weight:700; margin-bottom:6px; color:var(--accent); }
-.slot-event-info { font-size:11px; padding:2px 6px; border-radius:4px; border:1px solid rgba(26,92,138,0.4); background:rgba(26,92,138,0.1); color:var(--blue); cursor:pointer; font-family:monospace; }
-.slot-event-info:hover { background:rgba(26,92,138,0.2); }
+/* ── Estados ── */
+.msg-error { background: var(--red-bg); border: 1px solid rgba(192,57,43,0.3); color: var(--red); padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 1rem; font-family: monospace; display: none; }
+.msg-success { background: var(--green-bg); border: 1.5px solid var(--green); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; display: none; }
+.msg-success-icon { font-size: 40px; margin-bottom: 10px; }
+.msg-success-title { font-size: 18px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.msg-success-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.loading { text-align: center; padding: 2rem; color: var(--text2); font-family: monospace; font-size: 13px; display: none; }
+.msg-warning { background: var(--amber-bg); border: 1px solid rgba(176,120,0,0.3); color: var(--amber); padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 1rem; font-family: monospace; display: none; }
 
-/* ── REPLICAR MODAL ── */
-.modal-max { max-width: 560px; }
-.replicate-section { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-.replicate-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; font-family: monospace; font-size: 12px; color: var(--text2); user-select: none; margin-bottom: 0; }
-.replicate-toggle input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); }
-.replicate-body { display: none; margin-top: 1rem; }
-.replicate-body.open { display: block; }
-.rep-escola-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
-.rep-escola-tab { padding: 5px 12px; font-size: 11px; font-family: monospace; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius); cursor: pointer; color: var(--text2); transition: all .15s; }
-.rep-escola-tab:hover { border-color: var(--accent); color: var(--text); }
-.rep-escola-tab.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.rep-ano-blocks { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 4px; }
-.rep-ano-block { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; }
-.rep-ano-title { font-family: monospace; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-.rep-turmas { display: flex; flex-wrap: wrap; gap: 6px; }
-.rep-turma-btn { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface); cursor: pointer; font-family: monospace; font-size: 12px; color: var(--text2); transition: all .15s; white-space: nowrap; }
-.rep-turma-btn:hover { border-color: var(--accent); }
-.rep-turma-btn.selected { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.rep-turma-btn.occupied { background: var(--red-bg); border-color: rgba(192,57,43,0.4); color: var(--red); cursor: not-allowed; opacity: .7; }
-.rep-turma-btn.current { background: var(--green-bg); border-color: var(--green); color: var(--green); cursor: default; font-style: italic; }
-.rep-sel-all { font-family: monospace; font-size: 10px; color: var(--accent); cursor: pointer; text-decoration: underline; margin-left: auto; }
-.rep-loading { font-family: monospace; font-size: 11px; color: var(--text3); padding: 8px 0; text-align: center; }
-.rep-summary { font-family: monospace; font-size: 11px; color: var(--text2); margin-top: 8px; padding: 6px 10px; background: var(--surface2); border-radius: var(--radius); border-left: 3px solid var(--accent); }
+/* ── Nota obrigatória ── */
+.field-required label::after { content: ' *'; color: var(--red); }
+.nota-obrig { font-size: 11px; color: var(--text3); font-family: monospace; margin-bottom: 1rem; }
 </style>
 </head>
 <body>
 
-<div id="login-screen">
-  <div class="login-wrap">
-    <div class="login-eyebrow">Área Restrita</div>
-    <div class="login-title">Semana Cultural<br><em>Organizador</em></div>
-    <div style="margin-bottom:1rem">
-      <label class="field-label">Palavra-passe</label>
-      <input type="password" id="pw" class="field-input" placeholder="••••••" onkeydown="if(event.key==='Enter')login()">
-    </div>
-    <button class="btn-login" onclick="login()">Entrar →</button>
-    <div class="login-error" id="pw-err">Palavra-passe incorreta.</div>
+<div class="header">
+  <div>
+    <div class="header-title">Congresso do 9.º Ano</div>
+    <div class="header-sub">23 de março de 2027 · Jácome Ratton</div>
   </div>
 </div>
 
-<div id="app-screen">
-  <div class="topbar">
-    <span class="topbar-brand">⚙ Organizador</span>
-    <span class="topbar-info">Semana Cultural · Tomar 2027</span>
-    <button class="btn-out" onclick="logout()">Sair</button>
-  </div>
-  <div class="main">
-    <!-- Tabs principais -->
-    <div class="main-tabs">
-      <button class="main-tab active" id="tab-eventos" onclick="switchTab('eventos')">Lotação limitada</button>
-      <button class="main-tab" id="tab-programa" onclick="switchTab('programa')">Outras atividades</button>
-      <button class="main-tab" id="tab-panoramas" onclick="switchTab('panoramas')">Panoramas gerais</button>
-      <button class="main-tab" id="tab-congresso9" onclick="switchTab('congresso9')">Congresso 9.º Ano</button>
-    </div>
+<div class="main">
+  <div class="section-title">Escolhe as tuas sessões</div>
+  <p class="section-sub">
+    Regista as tuas preferências para as sessões do Congresso do 9.º Ano.
+    De manhã vais assistir a <strong>3 sessões de cursos profissionais</strong> (uma em cada ronda).
+    À tarde participas nas <strong>2 primeiras áreas da tua lista</strong>.
+    As salas serão atribuídas automaticamente de acordo com as tuas preferências e a disponibilidade.
+  </p>
 
-    <!-- Secção: Inscrições Livres -->
-    <div id="section-eventos">
-      <div class="day-tabs" id="day-tabs"></div>
-      <div id="spaces-container"></div>
-    </div>
+  <div id="msg-error" class="msg-error"></div>
+  <div id="msg-warning" class="msg-warning"></div>
 
-    <!-- Secção: Programa Fixo -->
-    <div id="section-programa" style="display:none">
-      <div class="prog-controls">
-        <div class="fg">
-          <label class="fl">Escola</label>
-          <select id="prog-escola" class="fi fi-select" onchange="progEscolaChanged()">
-            <option value="">Selecionar...</option>
+  <!-- Formulário -->
+  <div id="form-area">
+
+    <!-- Identificação -->
+    <div class="card">
+      <div class="card-title">👤 Identificação</div>
+      <div class="fields-row">
+        <div class="field">
+          <label>Escola</label>
+          <select id="escola" onchange="updateTurmas(); verificarJaInscrito();">
+            <option value="">— escolhe —</option>
+            <option value="Jácome Ratton">Jácome Ratton</option>
             <option value="Gualdim Pais">Gualdim Pais</option>
             <option value="Santa Iria">Santa Iria</option>
-            <option value="Jácome Ratton">Jácome Ratton</option>
           </select>
         </div>
-        <div class="fg">
-          <label class="fl">Ano</label>
-          <select id="prog-ano" class="fi fi-select">
-            <option value="">Selecionar...</option>
-            <option>5.º</option><option>6.º</option><option>7.º</option>
-            <option>8.º</option><option>9.º</option><option>10.º</option>
-            <option>11.º</option><option>12.º</option>
+        <div class="field">
+          <label>Turma</label>
+          <select id="turma" onchange="verificarJaInscrito()">
+            <option value="">— escolhe escola —</option>
           </select>
         </div>
-        <div class="fg fg-xs">
-          <label class="fl">Turma</label>
-          <input type="text" id="prog-turma" class="fi" placeholder="A" maxlength="2" style="text-transform:uppercase;text-align:center">
-        </div>
-        <button class="btn-prog-load" onclick="loadProgramaFixo()">Ver grelha</button>
       </div>
-
-      <div id="prog-grid-area">
-        <div class="prog-empty">Seleciona escola, ano e turma para ver a grelha de horários.</div>
+      <div class="field">
+        <label>Nome completo</label>
+        <input type="text" id="nome" placeholder="O teu nome completo" onblur="verificarJaInscrito()">
       </div>
     </div>
 
-    <!-- Secção: Congresso 9.º Ano -->
-    <div id="section-congresso9" style="display:none">
-      <div class="c9-toolbar">
-        <div class="c9-subtabs">
-          <button class="c9-subtab active" id="c9tab-salas" onclick="switchC9Tab('salas')">Por sala</button>
-          <button class="c9-subtab" id="c9tab-turmas" onclick="switchC9Tab('turmas')">Por turma</button>
-        </div>
-        <button class="btn-c9-reload" onclick="loadCongresso9()">↺ Atualizar</button>
+    <!-- Prioridades Manhã -->
+    <div class="card">
+      <div class="card-title">🌅 Sessões da Manhã <span class="badge">3 rondas · 11h00–13h15</span></div>
+      <div class="prio-intro">
+        Arrasta para ordenar por preferência. Vais ser colocado nas tuas <strong>top 3</strong>, uma em cada ronda (11h00, 11h45, 12h30).
       </div>
-      <div id="c9-salas"></div>
-      <div id="c9-turmas" style="display:none"></div>
+      <ul class="prio-list" id="prio-manha">
+        <li class="prio-item" draggable="true" data-id="1">
+          <span class="prio-num">1</span>
+          <span class="prio-name">Técnico/a de Ação Educativa</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="2">
+          <span class="prio-num">2</span>
+          <span class="prio-name">Técnico/a Auxiliar de Saúde</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="3">
+          <span class="prio-num">3</span>
+          <span class="prio-name">Técnico/a de Informática de Gestão</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="4">
+          <span class="prio-num">4</span>
+          <span class="prio-name">Técnico/a de Desporto</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="5">
+          <span class="prio-num">5</span>
+          <span class="prio-name">Técnico/a de Instalações Elétricas</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="6">
+          <span class="prio-num">6</span>
+          <span class="prio-name">Técnico/a de Desenvolvimento de Software</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="7">
+          <span class="prio-num">7</span>
+          <span class="prio-name">Técnico/a de Eletrónica e Automação</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="8">
+          <span class="prio-num">8</span>
+          <span class="prio-name">Técnico/a de Multimédia</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+      </ul>
     </div>
 
-    <!-- Secção: Panoramas Gerais -->
-    <div id="section-panoramas" style="display:none">
-      <!-- Sub-tabs -->
-      <div class="pan-subtabs">
-        <button class="pan-subtab active" id="ptab-espaco" onclick="switchPanTab('espaco')">Por espaço</button>
-        <button class="pan-subtab" id="ptab-escola" onclick="switchPanTab('escola')">Por escola</button>
+    <!-- Prioridades Tarde -->
+    <div class="card">
+      <div class="card-title">🌇 Sessões da Tarde <span class="badge">2 rondas · 15h00–16h00</span></div>
+      <div class="prio-intro">
+        Arrasta para ordenar por preferência. Vais participar nas tuas <strong>2 primeiras opções</strong> (15h00 e 15h30).
       </div>
+      <ul class="prio-list" id="prio-tarde">
+        <li class="prio-item" draggable="true" data-id="CT">
+          <span class="prio-num">1</span>
+          <span class="prio-name">Ciências e Tecnologias</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="AV">
+          <span class="prio-num">2</span>
+          <span class="prio-name">Artes Visuais</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="LH">
+          <span class="prio-num">3</span>
+          <span class="prio-name">Línguas e Humanidades</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="CSE">
+          <span class="prio-num">4</span>
+          <span class="prio-name">Ciências Socioeconómicas</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+      </ul>
+    </div>
 
-      <!-- Panorama 5: por espaço -->
-      <div id="pan-espaco">
-        <div class="pan-controls">
-          <div class="fg">
-            <label class="fl">Espaço</label>
-            <select id="pan-espaco-sel" class="fi fi-select" onchange="loadPanoramaEspaco()">
-              <option value="">Selecionar espaço...</option>
-              <option value="Cineteatro Paraíso">Cineteatro Paraíso</option>
-              <option value="Biblioteca Municipal de Tomar">Biblioteca Municipal de Tomar</option>
-              <option value="Auditório da Jácome">Auditório da Jácome</option>
-              <option value="Auditório do Centro de Formação Profissional">Auditório do Centro de Formação Profissional</option>
-              <option value="Biblioteca da Jácome">Biblioteca da Jácome</option>
-            </select>
-          </div>
-        </div>
-        <div id="pan-espaco-result"></div>
+    <!-- Sessões extra que gostava de assistir -->
+    <div class="card" id="card-extra">
+      <div class="card-title">➕ Sessões extra que gostava de assistir</div>
+      <div class="prio-intro">
+        Se pudesses assistir a mais sessões além das 3 da manhã e das 2 da tarde, quais escolherias? <strong>Seleciona as que quiseres</strong> (opcional).
       </div>
-
-      <!-- Panorama 6: por escola -->
-      <div id="pan-escola" style="display:none">
-        <div class="pan-controls">
-          <div class="fg">
-            <label class="fl">Escola</label>
-            <select id="pan-escola-sel" class="fi fi-select" onchange="loadPanoramaEscola()">
-              <option value="">Selecionar escola...</option>
-              <option value="Gualdim Pais">Gualdim Pais</option>
-              <option value="Santa Iria">Santa Iria</option>
-              <option value="Jácome Ratton">Jácome Ratton</option>
-            </select>
-          </div>
-        </div>
-        <div id="pan-escola-result"></div>
+      <div id="extra-manha-section">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);font-family:monospace;margin:0 0 8px">Manhã</div>
+        <div class="check-list" id="extra-manha"></div>
+      </div>
+      <div id="extra-tarde-section" style="margin-top:14px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);font-family:monospace;margin:0 0 8px">Tarde</div>
+        <div class="check-list" id="extra-tarde"></div>
       </div>
     </div>
 
+    <!-- Curso favorito (obrigatório) -->
+    <div class="card">
+      <div class="card-title">💡 O curso ou área que mais me interessa</div>
+      <p class="nota-obrig">* Obrigatório (a menos que marques a opção abaixo)</p>
+
+      <!-- Opção "já escolhi" -->
+      <label id="label-ja-escolhi" style="display:flex;align-items:flex-start;gap:10px;background:var(--green-bg);border:1.5px solid var(--green);border-radius:var(--radius);padding:10px 12px;cursor:pointer;margin-bottom:14px">
+        <input type="checkbox" id="chk-ja-escolhi" onchange="toggleCursoFav()" style="width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--green)">
+        <span style="font-size:13px;color:var(--green);font-weight:600;line-height:1.5">
+          As minhas escolhas acima já refletem as áreas que mais me interessam —
+          <span id="chk-label-cursos" style="font-weight:400;font-style:italic"></span>
+        </span>
+      </label>
+
+      <div id="field-curso-fav-wrap">
+        <div class="field field-required" id="field-curso-fav">
+          <label>O curso de que gosto mais é…</label>
+          <textarea id="curso-fav"
+            placeholder="Escreve o nome do curso, da profissão ou das matérias de que mais gostas. Por exemplo: gosto de animais e queria trabalhar com eles; adoro desenhar; interessa-me tudo o que seja computadores…"
+            rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="aviso-substituir" style="display:none;background:var(--amber-bg);border:1px solid rgba(176,120,0,0.3);border-radius:var(--radius);padding:10px 14px;font-size:13px;color:var(--amber);font-family:monospace;margin-bottom:12px">
+      ⚠️ Já existe uma resposta tua. Se submeteres agora, a resposta anterior será <strong>substituída</strong>.
+    </div>
+    <button class="btn-submit" id="btn-submeter" onclick="submeter()">Registar as minhas preferências ✓</button>
+
+  </div><!-- /form-area -->
+
+  <div id="loading" class="loading">A registar as tuas preferências…</div>
+
+  <!-- Sucesso -->
+  <div id="msg-success" class="msg-success">
+    <div class="msg-success-icon">✅</div>
+    <div class="msg-success-title">Preferências registadas!</div>
+    <div class="msg-success-sub" id="success-detail"></div>
   </div>
-</div>
 
-<!-- Modal -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal modal-max" id="modal-box">
-    <div class="modal-title" id="modal-title">O que queres fazer neste slot?</div>
-    <div class="modal-sub" id="modal-sub"></div>
-
-    <!-- escolha de tipo -->
-    <div id="modal-type-step">
-      <div class="modal-type-btns">
-        <button class="modal-type-btn" id="modal-btn-ativ" onclick="modalSelectType('atividade')">
-          <span class="modal-type-btn-icon">📌</span>
-          Adicionar atividade
-        </button>
-        <button class="modal-type-btn" id="modal-btn-res" onclick="modalSelectType('reservado')">
-          <span class="modal-type-btn-icon">🔧</span>
-          Reservado / montagem
-        </button>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-modal-cancel" onclick="modalClose()">Cancelar</button>
-      </div>
-    </div>
-
-    <!-- formulário atividade -->
-    <div id="modal-ativ-step" style="display:none">
-      <div class="modal-field">
-        <label class="modal-label">Descrição da atividade *</label>
-        <input type="text" id="modal-descricao" class="modal-input" placeholder="Ex: Congresso do 9.º ano" onkeydown="if(event.key==='Enter')modalConfirm()">
-      </div>
-      <div class="modal-field">
-        <label class="modal-label">Duração (opcional)</label>
-        <input type="text" id="modal-duracao" class="modal-input" placeholder="Ex: 1h30" style="max-width:120px">
-      </div>
-      <div class="modal-field">
-        <label class="modal-label">Sinopse (opcional)</label>
-        <textarea id="modal-sinopse" class="modal-input" placeholder="Breve descrição da atividade…" rows="3" style="resize:vertical;line-height:1.5"></textarea>
-      </div>
-
-      <!-- Replicar para outras turmas -->
-      <div class="replicate-section">
-        <label class="replicate-toggle">
-          <input type="checkbox" id="rep-toggle" onchange="toggleReplicate()">
-          Replicar para outras turmas
-        </label>
-        <div class="replicate-body" id="rep-body">
-          <div class="rep-escola-tabs" id="rep-escola-tabs"></div>
-          <div id="rep-ano-blocks" class="rep-ano-blocks"><div class="rep-loading">A carregar ocupação…</div></div>
-          <div id="rep-summary" class="rep-summary" style="display:none"></div>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn-modal-cancel" onclick="modalBackToType()">← Voltar</button>
-        <button class="btn-modal-ok" onclick="modalConfirm()">Adicionar ✓</button>
-      </div>
-    </div>
-
-    <!-- formulário reservado -->
-    <div id="modal-res-step" style="display:none">
-      <div class="modal-field">
-        <label class="modal-label">Motivo (opcional)</label>
-        <input type="text" id="modal-res-motivo" class="modal-input" placeholder="Ex: Montagem de som" onkeydown="if(event.key==='Enter')modalConfirmReservado()">
-      </div>
-      <div class="modal-actions">
-        <button class="btn-modal-cancel" onclick="modalBackToType()">← Voltar</button>
-        <button class="btn-modal-ok" style="background:#e05555;" onclick="modalConfirmReservado()">Marcar como reservado 🔧</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
+</div><!-- /main -->
 
 <script>
-const PASSWORD   = "pce";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxP2hhejRgth5XYCqYGt58TLpip6PDHJihCZmXm4MfB1NPOXcqMqdOVtvsplj1iCfh-/exec";
 
-const DAYS = [
-  { key:'d22', label:'22 Mar', full:'22 de março de 2027' },
-  { key:'d23', label:'23 Mar', full:'23 de março de 2027' },
-  { key:'d24', label:'24 Mar', full:'24 de março de 2027' },
-];
-const SPACES = [
-  { id:'s1', name:'Cineteatro Paraíso', cap:300 },
-  { id:'s2', name:'Biblioteca Municipal de Tomar', cap:150 },
-  { id:'s3', name:'Auditório da Jácome', cap:150 },
-  { id:'s4', name:'Auditório do Centro de Formação Profissional', cap:150 },
-  { id:'s5', name:'Biblioteca da Jácome', cap:60 },
-];
-const TIME_SLOTS = [
-  '08:30','09:30','10:40','11:40','12:40','13:30','14:30','15:35','16:35','17:35'
-];
-const TIME_LABELS = [
-  '8h30','9h30','10h40','11h40','12h40','13h30','14h30','15h35','16h35','17h35'
-];
-
-let events=[], activeDay='d22', openCards={}, dragSrcId=null;
-let activeTab = 'eventos';
-let programaFixo = [];
-let inscricoesLivres = [];
-let reservados = [];
-let modalPending = null; // {escola, ano, turma, day, time}
-
-// ── Lista fixa de turmas por escola/ano ──
 const TURMAS_DB = {
-  'Gualdim Pais': {
-    '5.º': ['A','B','C','D'],
-    '6.º': ['A','B','C'],
-    '7.º': ['A','B'],
-    '8.º': ['A','B','C'],
-    '9.º': ['A','B','C']
-  },
-  'Santa Iria': {
-    '5.º': ['A','B','C','D'],
-    '6.º': ['A','B','C'],
-    '7.º': ['A','B','C'],
-    '8.º': ['A','B','C'],
-    '9.º': ['A','B','C']
-  },
-  'Jácome Ratton': {
-    '7.º': ['A','B'],
-    '8.º': ['A','B'],
-    '9.º': ['A','B','C'],
-    '10.º': ['A','B','E','F','H','I','J','L','P','Q','R'],
-    '11.º': ['A','B','E','F','H','I','J','L','O','P'],
-    '12.º': ['A','B','E','F','G','H','I','J','O','P']
-  }
+  'Jácome Ratton': ['A','B','C','PIEF'],
+  'Gualdim Pais':  ['A','B','C'],
+  'Santa Iria':    ['A','B','C']
 };
 
-// Estado da secção replicar
-let repEscolaAtiva = '';
-let repOcupacao = {}; // { 'Escola|Ano|Turma': true/false } — true = tem algo neste slot
-let repSelecionadas = new Set(); // 'Escola|Ano|Turma'
-let repCarregando = false;
-
-// ── Autenticação ──
-function login() {
-  if (document.getElementById('pw').value===PASSWORD) {
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('app-screen').style.display='block';
-    init();
-  } else { document.getElementById('pw-err').classList.add('show'); }
-}
-function logout() {
-  document.getElementById('login-screen').style.display='flex';
-  document.getElementById('app-screen').style.display='none';
-  document.getElementById('pw').value='';
-  document.getElementById('pw-err').classList.remove('show');
-}
-
-// ── Tabs ──
-function switchTab(tab) {
-  activeTab = tab;
-  document.getElementById('tab-eventos').classList.toggle('active', tab==='eventos');
-  document.getElementById('tab-programa').classList.toggle('active', tab==='programa');
-  document.getElementById('tab-panoramas').classList.toggle('active', tab==='panoramas');
-  document.getElementById('tab-congresso9').classList.toggle('active', tab==='congresso9');
-  document.getElementById('section-eventos').style.display = tab==='eventos' ? 'block' : 'none';
-  document.getElementById('section-programa').style.display = tab==='programa' ? 'block' : 'none';
-  document.getElementById('section-panoramas').style.display = tab==='panoramas' ? 'block' : 'none';
-  document.getElementById('section-congresso9').style.display = tab==='congresso9' ? 'block' : 'none';
-  if (tab==='panoramas') initPanoramas();
-  if (tab==='congresso9') loadCongresso9();
-}
-
-// ── Utilitários ──
-function save() { try { localStorage.setItem('sc27_ev', JSON.stringify(events)); } catch(e){} }
-function load() { try { const r=localStorage.getItem('sc27_ev'); if(r) events=JSON.parse(r); } catch(e){} }
-async function api(action,data={}) {
-  if (!SCRIPT_URL) return null;
-  try { const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action,...data})}); return await r.json(); } catch(e){return null;}
-}
-async function apiGet(params) {
-  if (!SCRIPT_URL) return null;
-  try {
-    const qs = Object.entries(params).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-    const r=await fetch(SCRIPT_URL+'?'+qs+'&t='+Date.now(),{method:'GET',cache:'no-cache'});
-    return await r.json();
-  } catch(e){return null;}
-}
-async function syncEvents() {
-  const r=await api('getEvents');
-  if (r&&r.events){events=r.events;save();} else load();
-}
-function toast(msg) {
-  const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show');
-  setTimeout(()=>el.classList.remove('show'),2800);
-}
-async function init() { await syncEvents(); renderTabs(); renderSpaces(); }
-
-// ── Replicar: toggle ──
-function toggleReplicate() {
-  const checked = document.getElementById('rep-toggle').checked;
-  const body = document.getElementById('rep-body');
-  body.classList.toggle('open', checked);
-  // Redimensionar modal
-  document.getElementById('modal-box').style.maxWidth = checked ? '580px' : '420px';
-  if (checked && !repCarregando) {
-    repSelecionadas.clear();
-    initRepEscolas();
-  }
-  if (!checked) {
-    repSelecionadas.clear();
-    updateRepSummary();
-  }
-}
-
-function initRepEscolas() {
-  if (!modalPending) return;
-  const escolas = Object.keys(TURMAS_DB);
-  const tabsEl = document.getElementById('rep-escola-tabs');
-  tabsEl.innerHTML = '';
-  // Escola ativa começa na mesma escola da turma atual
-  repEscolaAtiva = modalPending.escola || escolas[0];
-  escolas.forEach(e => {
-    const btn = document.createElement('button');
-    btn.className = 'rep-escola-tab' + (e === repEscolaAtiva ? ' active' : '');
-    btn.textContent = e;
-    btn.onclick = () => { repEscolaAtiva = e; renderRepEscolaTabs(); renderRepAnos(); };
-    tabsEl.appendChild(btn);
-  });
-  loadRepOcupacao();
-}
-
-function renderRepEscolaTabs() {
-  document.querySelectorAll('.rep-escola-tab').forEach(btn => {
-    btn.classList.toggle('active', btn.textContent === repEscolaAtiva);
-  });
-}
-
-async function loadRepOcupacao() {
-  if (!modalPending) return;
-  repCarregando = true;
-  document.getElementById('rep-ano-blocks').innerHTML = '<div class="rep-loading">A verificar ocupação de todas as turmas…</div>';
-  repOcupacao = {};
-
-  // Buscar panorama de todas as escolas para o slot em causa
-  const { day, time } = modalPending;
-  const escolas = Object.keys(TURMAS_DB);
-
-  await Promise.all(escolas.map(async escola => {
-    const r = await apiGet({ action: 'getEscolaPanorama', escola });
-    if (!r || !r.turmas) return;
-    r.turmas.forEach(t => {
-      const key = escola + '|' + t.ano + '|' + t.turma;
-      const temConflito = (t.items||[]).some(it =>
-        String(it.day) === String(day) && normalizeTime(String(it.time)) === normalizeTime(time)
-      );
-      if (temConflito) repOcupacao[key] = true;
-    });
-  }));
-
-  repCarregando = false;
-  renderRepAnos();
-}
-
-function renderRepAnos() {
-  if (!modalPending) return;
-  const container = document.getElementById('rep-ano-blocks');
-  const anos = Object.keys(TURMAS_DB[repEscolaAtiva] || {});
-  if (!anos.length) { container.innerHTML = '<div class="rep-loading">Sem turmas.</div>'; return; }
-
-  container.innerHTML = '';
-  anos.forEach(ano => {
-    const turmas = TURMAS_DB[repEscolaAtiva][ano];
-    const block = document.createElement('div');
-    block.className = 'rep-ano-block';
-
-    const titleRow = document.createElement('div');
-    titleRow.className = 'rep-ano-title';
-    titleRow.innerHTML = `<span>${ano}</span>`;
-
-    // "Selecionar tudo" (apenas livres)
-    const selAll = document.createElement('span');
-    selAll.className = 'rep-sel-all';
-    selAll.textContent = 'Sel. todas livres';
-    selAll.onclick = () => selAllLivres(repEscolaAtiva, ano, turmas);
-    titleRow.appendChild(selAll);
-    block.appendChild(titleRow);
-
-    const turmasRow = document.createElement('div');
-    turmasRow.className = 'rep-turmas';
-
-    turmas.forEach(turma => {
-      const key = repEscolaAtiva + '|' + ano + '|' + turma;
-      const isCurrent = repEscolaAtiva === modalPending.escola &&
-                        ano === modalPending.ano &&
-                        turma === modalPending.turma;
-      const isOccupied = !!repOcupacao[key];
-      const isSelected = repSelecionadas.has(key);
-
-      const btn = document.createElement('button');
-      btn.className = 'rep-turma-btn' +
-        (isCurrent ? ' current' : isOccupied ? ' occupied' : isSelected ? ' selected' : '');
-      btn.disabled = isCurrent || isOccupied;
-      btn.title = isCurrent ? 'Turma atual' : isOccupied ? 'Já tem atividade neste slot' : '';
-
-      const icon = isCurrent ? '✓ ' : isOccupied ? '✕ ' : '';
-      btn.innerHTML = `${icon}${turma}`;
-      if (!isCurrent && !isOccupied) {
-        btn.onclick = () => toggleRepTurma(key, btn);
-      }
-      turmasRow.appendChild(btn);
-    });
-
-    block.appendChild(turmasRow);
-    container.appendChild(block);
-  });
-  updateRepSummary();
-}
-
-function toggleRepTurma(key, btn) {
-  if (repSelecionadas.has(key)) {
-    repSelecionadas.delete(key);
-    btn.classList.remove('selected');
-  } else {
-    repSelecionadas.add(key);
-    btn.classList.add('selected');
-  }
-  updateRepSummary();
-}
-
-function selAllLivres(escola, ano, turmas) {
-  turmas.forEach(turma => {
-    const key = escola + '|' + ano + '|' + turma;
-    const isCurrent = escola === modalPending.escola && ano === modalPending.ano && turma === modalPending.turma;
-    if (!isCurrent && !repOcupacao[key]) repSelecionadas.add(key);
-  });
-  renderRepAnos();
-}
-
-function updateRepSummary() {
-  const el = document.getElementById('rep-summary');
-  if (!el) return;
-  const n = repSelecionadas.size;
-  if (n === 0) { el.style.display = 'none'; return; }
-  const lista = Array.from(repSelecionadas).map(k => { const p=k.split('|'); return p[1]+' '+p[2]+' ('+p[0]+')'; }).join(', ');
-  el.style.display = 'block';
-  el.textContent = `Replicar para ${n} turma${n!==1?'s':''}: ${lista}`;
-}
-
-// ── Escola changed (programa fixo) ──
-function progEscolaChanged() {
-  const escola = document.getElementById('prog-escola').value;
-  const anoEl = document.getElementById('prog-ano');
-  // Secundário só na Jácome
-  if (escola === 'Jácome Ratton') {
-    // Mostrar todos os anos
-    Array.from(anoEl.options).forEach(o => o.style.display = '');
-  } else if (escola) {
-    // 5.º-9.º apenas
-    Array.from(anoEl.options).forEach(o => {
-      const v = o.value;
-      o.style.display = (v===''||['5.º','6.º','7.º','8.º','9.º'].includes(v)) ? '' : 'none';
-    });
-    if (['10.º','11.º','12.º'].includes(anoEl.value)) anoEl.value = '';
-  }
-}
-
-// ── Carregar e renderizar programa fixo ──
-async function loadProgramaFixo() {
-  const escola = document.getElementById('prog-escola').value.trim();
-  const ano    = document.getElementById('prog-ano').value.trim();
-  const turma  = document.getElementById('prog-turma').value.trim().toUpperCase();
-  const area   = document.getElementById('prog-grid-area');
-
-  if (!escola || !ano) {
-    area.innerHTML = '<div class="prog-empty">Seleciona pelo menos a escola e o ano.</div>';
-    return;
-  }
-
-  area.innerHTML = '<div class="prog-loading">A carregar...</div>';
-
-  const r = await apiGet({ action:'getTurmaInscricoes', escola, year: ano, turma });
-  if (!r || !r.ok) {
-    area.innerHTML = '<div class="prog-empty">Erro ao carregar. Tenta novamente.</div>';
-    return;
-  }
-  programaFixo      = r.programaFixo  || [];
-  inscricoesLivres  = r.inscricoes    || [];
-  renderProgGrid(escola, ano, turma);
-}
-
-// ── Sinopse popup ──
-let _sinopseEl = null;
-function showSinopse(e, titulo, sinopse) {
-  hideSinopse();
-  const el = document.createElement('div');
-  el.className = 'sinopse-popup';
-  el.innerHTML = `<div class="sinopse-popup-title">${escHtml(titulo)}</div><div>${escHtml(sinopse).replace(/\n/g,'<br>')}</div>`;
-  document.body.appendChild(el);
-  _sinopseEl = el;
-  posicionarSinopse(e, el);
-}
-function posicionarSinopse(e, el) {
-  const x = e.clientX + 12, y = e.clientY + 12;
-  el.style.left = Math.min(x, window.innerWidth - 300) + 'px';
-  el.style.top  = Math.min(y, window.innerHeight - 150) + 'px';
-}
-function hideSinopse() {
-  if (_sinopseEl) { _sinopseEl.remove(); _sinopseEl = null; }
-}
-function showSinopseClick(e, titulo, sinopse) {
-  e.stopPropagation();
-  if (_sinopseEl) { hideSinopse(); return; }
-  const el = document.createElement('div');
-  el.className = 'sinopse-popup';
-  el.style.pointerEvents = 'auto';
-  el.innerHTML = `<div class="sinopse-popup-title">${escHtml(titulo)}</div><div>${escHtml(sinopse).replace(/\n/g,'<br>')}</div><div style="margin-top:8px;text-align:right"><button onclick="hideSinopse()" style="font-size:10px;padding:2px 8px;cursor:pointer;font-family:monospace;">fechar</button></div>`;
-  document.body.appendChild(el);
-  _sinopseEl = el;
-  posicionarSinopse(e, el);
-  document.addEventListener('click', hideSinopse, { once: true });
-}
-
-function openReplicateModal(itemId, e) {
-  if (e) e.stopPropagation();
-  const item = programaFixo.find(p => String(p.id) === String(itemId));
-  if (!item) return;
-  // Reutiliza a modal de atividade mas já com os campos preenchidos e o painel de replicar aberto
-  modalPending = { escola: item.escola, ano: item.ano, turma: item.turma, day: item.day, time: item.time };
-  // Preencher campos
-  document.getElementById('modal-title').textContent =
-    `Replicar: ${item.descricao||''} · ${item.day==='d22'?'22 mar':item.day==='d23'?'23 mar':'24 mar'} ${item.time}`;
-  document.getElementById('modal-descricao').value = item.descricao || '';
-  document.getElementById('modal-duracao').value = item.duracao || '';
-  document.getElementById('modal-sinopse').value = item.sinopse || '';
-  // Mostrar step atividade (esconder tipo)
-  document.getElementById('modal-type-step').style.display = 'none';
-  document.getElementById('modal-ativ-step').style.display = 'block';
-  document.getElementById('modal-res-step').style.display = 'none';
-  // Abrir painel replicar automaticamente
-  const toggle = document.getElementById('rep-toggle');
-  toggle.checked = true;
-  const body = document.getElementById('rep-body');
-  body.classList.add('open');
-  document.getElementById('modal-box').style.maxWidth = '580px';
-  repSelecionadas.clear();
-  initRepEscolas();
-  // Abrir modal
-  document.getElementById('modal-overlay').classList.add('open');
-  // Substituir botão confirmar para modo replicar (só replica, não cria de novo)
-  document.getElementById('modal-box').dataset.replicateFrom = itemId;
-}
-
-function renderProgGrid(escola, ano, turma) {
-  const area = document.getElementById('prog-grid-area');
-
-  const DAYS_GRID = ['d22','d23','d24'];
-
-  // Pré-calcular rowspan para cada evento em cada dia
-  // Para cada (day, slotIndex) → { ev, rowspan } ou null (slot consumido por rowspan anterior)
-  // estrutura: cellMap[day][slotIndex] = 'event'|'skip'|'empty'
-  const cellMap = {};
-  DAYS_GRID.forEach(day => {
-    cellMap[day] = {};
-    TIME_SLOTS.forEach((time, ti) => {
-      // Procurar evento fixo ou livre neste slot
-      const evFixo = programaFixo.find(p =>
-        String(p.day)===day && normalizeTime(String(p.time))===normalizeTime(time)
-      );
-      const evLivre = !evFixo && inscricoesLivres.find(p =>
-        String(p.day)===day && normalizeTime(String(p.time))===normalizeTime(time)
-      );
-      const ev = evFixo || evLivre;
-      if (ev) {
-        const dur = parseDuracao(ev.duracao || ev.duration || '');
-        const evStartMin = timeToMin(time);
-        const evEndMin = dur > 0 ? evStartMin + dur : evStartMin + 1; // sem duração: ocupa só 1 slot
-
-        // Calcular quantos slots cobre
-        let rowspan = 1;
-        if (dur > 0) {
-          for (let j = ti + 1; j < TIME_SLOTS.length; j++) {
-            const nextMin = timeToMin(TIME_SLOTS[j]);
-            if (nextMin < evEndMin) rowspan++;
-            else break;
-          }
-        }
-
-        cellMap[day][ti] = { type: ev === evFixo ? 'fixo' : 'livre', ev, rowspan };
-
-        // Marcar slots seguintes como consumidos
-        for (let j = ti + 1; j < ti + rowspan; j++) {
-          cellMap[day][j] = { type: 'skip' };
-        }
-      } else if (!cellMap[day][ti]) {
-        cellMap[day][ti] = { type: 'empty' };
-      }
-    });
-  });
-
-  let html = `
-  <div class="legend">
-    <div class="legend-item"><div class="legend-dot fixo"></div>Atividade fixa</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#fde8c8;border:1px solid rgba(180,100,20,0.3);"></div>Inscrição livre</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#fde8e8;border:1px solid rgba(192,57,43,0.4);"></div>Reservado / montagem</div>
-    <span style="font-family:monospace;font-size:11px;color:var(--text3)">Clica num slot vazio para adicionar uma atividade</span>
-  </div>
-  <div class="prog-grid-wrap">
-  <table class="prog-grid">
-    <thead>
-      <tr>
-        <th>Hora</th>
-        <th class="day-col">22 março 2027</th>
-        <th class="day-col">23 março 2027</th>
-        <th class="day-col">24 março 2027</th>
-      </tr>
-    </thead>
-    <tbody>`;
-
-  TIME_SLOTS.forEach((time, ti) => {
-    html += `<tr><td class="time-cell">${TIME_LABELS[ti]}</td>`;
-    DAYS_GRID.forEach(day => {
-      const cell = cellMap[day][ti];
-      if (!cell || cell.type === 'skip') {
-        // Este slot está coberto por um rowspan acima — não renderizar <td>
-        return;
-      }
-      if (cell.type === 'fixo') {
-        const ev = cell.ev;
-        const rs = cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : '';
-        const isReservado = ev.tipo === 'reservado' || String(ev.descricao||'').startsWith('🔧');
-        if (isReservado) {
-          const motivo = escHtml(String(ev.descricao||'').replace(/^🔧\s*/,'') || ev.motivo || 'Reservado / Em montagem');
-          html += `<td${rs} style="background:#fde8e8;border:2px solid rgba(192,57,43,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
-            <div class="slot-reservado">
-              <span style="font-size:16px">🔧</span>
-              <span class="slot-reservado-label">${motivo}</span>
-              <button class="slot-reservado-del" onclick="delProgramaFixo('${escHtml(String(ev.id))}',event)" title="Remover">✕</button>
-            </div>
-          </div></td>`;
-        } else {
-        const durLabel = ev.duracao ? `<span style="display:block;font-size:10px;color:var(--blue);font-family:monospace;margin-top:4px;font-weight:600">⏱ Duração: ${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>` : '';
-        html += `<td${rs} style="background:#c8dff0;border:2px solid rgba(26,92,138,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
-          <div class="slot-event">
-            <div class="slot-event-name">${escHtml(String(ev.descricao||ev.name||''))}${durLabel}</div>
-            <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
-              ${ev.sinopse ? `<button class="slot-event-info" onmouseenter="showSinopse(event,'${escHtml(String(ev.descricao||''))}','${escHtml(String(ev.sinopse||''))}')" onmouseleave="hideSinopse()" onclick="showSinopseClick(event,'${escHtml(String(ev.descricao||''))}','${escHtml(String(ev.sinopse||''))}')" title="Ver sinopse">ℹ sinopse</button>` : ''}
-              <button class="slot-event-rep" onclick="openReplicateModal('${escHtml(String(ev.id))}',event)" title="Replicar para outras turmas" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(26,92,138,0.4);background:rgba(26,92,138,0.1);color:var(--blue);cursor:pointer;font-family:monospace;">↗ replicar</button>
-              <button class="slot-event-del" onclick="delProgramaFixo('${escHtml(String(ev.id))}',event)" title="Remover">✕</button>
-            </div>
-          </div>
-        </div></td>`;
-        }
-      } else if (cell.type === 'livre') {
-        const ev = cell.ev;
-        const rs = cell.rowspan > 1 ? ` rowspan="${cell.rowspan}"` : '';
-        const durLabel = ev.duracao ? `<span style="display:block;font-size:10px;color:#a05a10;font-family:monospace;margin-top:4px;font-weight:600">⏱ Duração: ${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>` : '';
-        html += `<td${rs} style="background:#fde8c8;border:2px solid rgba(180,100,20,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
-          <div class="slot-event" style="background:#fde8c8;border:2px solid rgba(180,100,20,0.5);box-shadow:0 2px 6px rgba(180,100,20,0.15);">
-            <div class="slot-event-name" style="color:#a05a10;">${escHtml(String(ev.name||''))}${durLabel}</div>
-          </div>
-        </div></td>`;
-      } else {
-        // Slot vazio
-        html += `<td><div class="slot-cell" onclick="openModal('${escHtml(escola)}','${escHtml(ano)}','${escHtml(turma)}','${day}','${time}')">
-          <div class="slot-empty-hint">+ adicionar</div>
-        </div></td>`;
-      }
-    });
-    html += `</tr>`;
-  });
-
-  html += `</tbody></table></div>`;
-  area.innerHTML = html;
-}
-
-function normalizeTime(t) {
-  // Normaliza "08:30", "8:30", "8h30" → "08:30"
-  if (!t) return '';
-  t = String(t).replace('h',':').trim();
-  const parts = t.split(':');
-  if (parts.length === 2) {
-    return parts[0].padStart(2,'0') + ':' + parts[1].padStart(2,'0');
-  }
-  return t;
-}
-
-function parseDuracao(dur) {
-  // Converte "2h00", "1h30", "45m", "90min" → minutos
-  // Corrige typos: o/b → 0
-  if (!dur) return 0;
-  const s = String(dur).trim().toLowerCase().replace(/[ob]/g, '0');
-  const hm = s.match(/^(\d+)h(\d+)?/);
-  if (hm) return parseInt(hm[1])*60 + parseInt(hm[2]||'0');
-  const m = s.match(/^(\d+)\s*m/);
-  if (m) return parseInt(m[1]);
-  const n = s.match(/^(\d+)$/);
-  if (n) return parseInt(n[1]);
-  return 0;
-}
-
-function formatDuracao(min) {
-  if (!min) return '';
-  const h = Math.floor(min/60), m = min%60;
-  return h > 0 ? `${h}h${String(m).padStart(2,'0')}` : `${m}m`;
-}
-
-function normalizeDuracaoInput(el) {
-  const min = parseDuracao(el.value);
-  if (min > 0) el.value = formatDuracao(min);
-}
-
-function timeToMin(t) {
-  // "08:30" → 510
-  const [h,m] = normalizeTime(t).split(':').map(Number);
-  return h*60 + m;
-}
-
-function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-
-// ── Modal ──
-function openModal(escola, ano, turma, day, time) {
-  modalPending = { escola, ano, turma, day, time };
-  const dayLabel = DAYS.find(d=>d.key===day)?.full || day;
-  const timeLabel = TIME_LABELS[TIME_SLOTS.indexOf(time)] || time;
-  document.getElementById('modal-sub').textContent =
-    (turma ? ano + ' ' + turma : ano) + ' · ' + escola + ' · ' + dayLabel + ' · ' + timeLabel;
-  document.getElementById('modal-title').textContent = 'O que queres fazer neste slot?';
-  document.getElementById('modal-type-step').style.display = 'block';
-  document.getElementById('modal-ativ-step').style.display = 'none';
-  document.getElementById('modal-res-step').style.display = 'none';
-  document.getElementById('modal-btn-ativ').className = 'modal-type-btn';
-  document.getElementById('modal-btn-res').className = 'modal-type-btn';
-  document.getElementById('modal-descricao').value = '';
-  document.getElementById('modal-duracao').value = '';
-  document.getElementById('modal-res-motivo').value = '';
-  document.getElementById('modal-overlay').classList.add('open');
-}
-
-function modalSelectType(tipo) {
-  document.getElementById('modal-type-step').style.display = 'none';
-  if (tipo === 'atividade') {
-    document.getElementById('modal-title').textContent = 'Adicionar atividade fixa';
-    document.getElementById('modal-ativ-step').style.display = 'block';
-    setTimeout(()=>document.getElementById('modal-descricao').focus(), 80);
-  } else {
-    document.getElementById('modal-title').textContent = '🔧 Reservado / Em montagem';
-    document.getElementById('modal-res-step').style.display = 'block';
-    setTimeout(()=>document.getElementById('modal-res-motivo').focus(), 80);
-  }
-}
-
-function modalBackToType() {
-  document.getElementById('modal-title').textContent = 'O que queres fazer neste slot?';
-  document.getElementById('modal-type-step').style.display = 'block';
-  document.getElementById('modal-ativ-step').style.display = 'none';
-  document.getElementById('modal-res-step').style.display = 'none';
-  // Reset replicate
-  repSelecionadas.clear();
-  repOcupacao = {};
-  const toggle = document.getElementById('rep-toggle');
-  if (toggle) toggle.checked = false;
-  const body = document.getElementById('rep-body');
-  if (body) body.classList.remove('open');
-  document.getElementById('modal-box').style.maxWidth = '';
-}
-
-function modalClose() {
-  document.getElementById('modal-overlay').classList.remove('open');
-  modalPending = null;
-  // Reset replicate
-  repSelecionadas.clear();
-  repOcupacao = {};
-  const toggle = document.getElementById('rep-toggle');
-  if (toggle) toggle.checked = false;
-  const body = document.getElementById('rep-body');
-  if (body) body.classList.remove('open');
-  const box = document.getElementById('modal-box');
-  box.style.maxWidth = '';
-  delete box.dataset.replicateFrom;
-  const sinopseEl = document.getElementById('modal-sinopse');
-  if (sinopseEl) sinopseEl.value = '';
-}
-
-async function modalConfirm() {
-  if (!modalPending) return;
-  const descricao = document.getElementById('modal-descricao').value.trim();
-  if (!descricao) { document.getElementById('modal-descricao').focus(); return; }
-  const duracao  = document.getElementById('modal-duracao').value.trim();
-  const sinopse  = document.getElementById('modal-sinopse').value.trim();
-
-  // Itens a criar: se vier de "replicar" atividade existente, não inclui a turma de origem
-  const isReplicateFrom = !!document.getElementById('modal-box').dataset.replicateFrom;
-  const turmasAlvo = [];
-  if (!isReplicateFrom) {
-    turmasAlvo.push({ escola: modalPending.escola, ano: modalPending.ano, turma: modalPending.turma });
-  }
-  repSelecionadas.forEach(key => {
-    const [esc, an, tur] = key.split('|');
-    turmasAlvo.push({ escola: esc, ano: an, turma: tur });
-  });
-  if (turmasAlvo.length === 0) { modalClose(); return; }
-
-  const itens = turmasAlvo.map(t => ({
-    id: 'pf_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
-    escola:    t.escola,
-    ano:       t.ano,
-    turma:     t.turma,
-    day:       modalPending.day,
-    time:      modalPending.time,
-    descricao: descricao,
-    duracao:   duracao,
-    sinopse:   sinopse
-  }));
-
-  modalClose();
-
-  // Adicionar localmente e renderizar todos os grids afectados
-  itens.forEach(item => {
-    programaFixo.push(item);
-    renderProgGrid(item.escola, item.ano, item.turma);
-  });
-
-  // Guardar cada item (em paralelo)
-  const resultados = await Promise.all(itens.map(item => api('addProgramaFixo', { item })));
-
-  let erros = 0;
-  resultados.forEach((r, i) => {
-    if (!r || !r.ok) {
-      erros++;
-      programaFixo = programaFixo.filter(p => p.id !== itens[i].id);
-      renderProgGrid(itens[i].escola, itens[i].ano, itens[i].turma);
-    }
-  });
-
-  if (erros > 0) {
-    toast(`⚠ ${erros} atividade(s) não guardada(s). Recarrega e tenta novamente.`);
-  } else if (itens.length > 1) {
-    toast(`Atividade adicionada a ${itens.length} turmas ✓`);
-  } else {
-    toast('Atividade adicionada ✓');
-  }
-}
-
-async function modalConfirmReservado() {
-  if (!modalPending) return;
-  const motivo = document.getElementById('modal-res-motivo').value.trim() || 'Reservado / Em montagem';
-  const item = {
-    id: 'res_' + Date.now() + '_' + Math.random().toString(36).slice(2,5),
-    escola:  modalPending.escola,
-    ano:     modalPending.ano,
-    turma:   modalPending.turma,
-    day:     modalPending.day,
-    time:    modalPending.time,
-    motivo:  motivo,
-    tipo:    'reservado'
-  };
-  modalClose();
-  reservados.push(item);
-  const { escola, ano, turma } = item;
-  renderProgGrid(escola, ano, turma);
-  const r = await api('addProgramaFixo', { item: { ...item, descricao: '🔧 ' + motivo } });
-  if (!r || !r.ok) {
-    toast('⚠ Erro ao guardar. Recarrega e tenta novamente.');
-    reservados = reservados.filter(p=>p.id!==item.id);
-    renderProgGrid(escola, ano, turma);
-  } else {
-    toast('Slot marcado como reservado 🔧');
-  }
-}
-
-async function delProgramaFixo(itemId, e) {
-  e.stopPropagation();
-  if (!confirm('Remover esta atividade?')) return;
-  const escola = document.getElementById('prog-escola').value;
-  const ano    = document.getElementById('prog-ano').value;
-  const turma  = document.getElementById('prog-turma').value.toUpperCase();
-  programaFixo = programaFixo.filter(p=>String(p.id)!==String(itemId));
-  renderProgGrid(escola, ano, turma);
-  const r = await api('deleteProgramaFixo', { itemId });
-  if (!r || !r.ok) {
-    toast('⚠ Erro ao apagar. Recarrega e tenta novamente.');
-    // Recarregar do servidor para restaurar estado correcto
-    const res = await api('getTurmaInscricoes', { escola, ano, turma });
-    if (res) { programaFixo = res.programaFixo || []; renderProgGrid(escola, ano, turma); }
-  } else {
-    toast('Atividade removida ✓');
-  }
-}
-
-// Fechar modal com Escape
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') modalClose();
-});
-document.getElementById('modal-overlay').addEventListener('click', function(e) {
-  if (e.target === this) modalClose();
-});
-
-// ── SECÇÃO EVENTOS (código original) ──
-function renderTabs() {
-  const el=document.getElementById('day-tabs'); el.innerHTML='';
-  DAYS.forEach(d=>{
-    const b=document.createElement('button');
-    b.className='day-tab'+(d.key===activeDay?' active':'');
-    b.textContent=d.label;
-    b.onclick=()=>{activeDay=d.key;renderTabs();renderSpaces();};
-    el.appendChild(b);
-  });
-}
-
-function getTimeStr(spaceId) {
-  const hh=String(Math.min(23,Math.max(0,parseInt(document.getElementById('th-'+spaceId).value)||0))).padStart(2,'0');
-  const mm=String(Math.min(59,Math.max(0,parseInt(document.getElementById('tm-'+spaceId).value)||0))).padStart(2,'0');
-  return hh+':'+mm;
-}
-
-function checkConflict(spaceId) {
-  const time=getTimeStr(spaceId);
-  const alertEl=document.getElementById('conflict-'+spaceId);
-  const sameSpaceConflict=events.filter(e=>e.day===activeDay&&e.spaceId===spaceId&&e.time===time);
-  const otherSpaceConflict=events.filter(e=>e.day===activeDay&&e.spaceId!==spaceId&&e.time===time);
-  if (sameSpaceConflict.length>0) {
-    alertEl.textContent='🚫 Já existe um evento às '+time+' neste espaço: "'+sameSpaceConflict[0].name+'"';
-    alertEl.classList.add('show');
-  } else if (otherSpaceConflict.length>0) {
-    const names=otherSpaceConflict.map(e=>{const sp=SPACES.find(s=>s.id===e.spaceId);return '"'+e.name+'" ('+(sp?.name||'')+')';}).join(', ');
-    alertEl.textContent='⚠ Atenção: já existem eventos às '+time+' noutros espaços: '+names;
-    alertEl.classList.add('show');
-  } else {
-    alertEl.classList.remove('show');
-  }
-}
-
-function hasBlockingConflict(spaceId, time) {
-  return events.some(e=>e.day===activeDay&&e.spaceId===spaceId&&e.time===time);
-}
-
-function renderSpaces() {
-  const c=document.getElementById('spaces-container'); c.innerHTML='';
-  SPACES.forEach(space=>{
-    const evs=events.filter(e=>e.day===activeDay&&e.spaceId===space.id).sort((a,b)=>(a.order||0)-(b.order||0));
-    const totalReg=evs.reduce((s,e)=>s+(parseInt(e.registrations)||0),0);
-    const isOpen=openCards[space.id+activeDay];
-    const card=document.createElement('div');
-    card.className='space-card'+(isOpen?' open':'');
-
-    const head=document.createElement('div'); head.className='space-head';
-    head.innerHTML=`<span class="space-name">${space.name}</span><div class="space-right"><span class="space-stats">${evs.length} evento${evs.length!==1?'s':''} · ${totalReg} insc.</span><span class="space-cap-tag">${space.cap} pax</span><span class="chevron">▼</span></div>`;
-    head.onclick=()=>{openCards[space.id+activeDay]=!isOpen;renderSpaces();};
-    card.appendChild(head);
-
-    const body=document.createElement('div'); body.className='space-body';
-    const evSec=document.createElement('div'); evSec.className='events-section';
-
-    if (evs.length===0) {
-      evSec.innerHTML='<div class="no-events">// sem eventos para este dia</div>';
-    } else {
-      evSec.innerHTML='<div class="drag-hint">↕ arrasta para reordenar</div>';
-      evs.forEach(ev=>{
-        const reg=parseInt(ev.registrations)||0;
-        const pct=ev.maxPax>0?Math.round(reg/ev.maxPax*100):0;
-        const bc=pct>=100?'badge-full':pct>=80?'badge-warn':'badge-ok';
-        const bl=pct>=100?'ESGOTADO':`${reg}/${ev.maxPax}`;
-        const isReservadoEv = ev.tipo === 'reservado' || String(ev.name||'').startsWith('🔧');
-        const row=document.createElement('div');
-        row.className='ev-row'; row.draggable=true; row.dataset.evId=ev.id;
-        if (isReservadoEv) row.style.cssText='background:#fde8e8;border-color:rgba(192,57,43,0.4);';
-
-        const topRow=document.createElement('div'); topRow.className='ev-row-top';
-        const evNameHtml = isReservadoEv
-          ? `<span class="ev-name" style="color:#c0392b;font-family:monospace;">${ev.name}</span>`
-          : `<span class="ev-name">${ev.name}</span>`;
-        const badgeHtml = isReservadoEv ? '' : `<span class="ev-badge ${bc}">${bl}</span>`;
-        topRow.innerHTML=`<span class="drag-handle" title="Arrastar">⠿</span><span class="ev-time" style="${isReservadoEv?'color:#c0392b;':''}">${ev.time||'--:--'}${ev.duracao?`<span style="font-weight:400;font-size:10px;color:var(--text3);margin-left:4px">${formatDuracao(parseDuracao(ev.duracao))}</span>`:''}</span>${evNameHtml}${badgeHtml}<button class="ev-del" onclick="delEvent('${ev.id}')">✕</button>`;
-        row.appendChild(topRow);
-
-        if (ev.synopsis) {
-          const syn=document.createElement('div'); syn.className='ev-synopsis';
-          syn.textContent=ev.synopsis;
-          row.appendChild(syn);
-        }
-
-        row.addEventListener('dragstart',e=>{dragSrcId=ev.id;e.dataTransfer.effectAllowed='move';setTimeout(()=>row.classList.add('dragging'),0);});
-        row.addEventListener('dragend',()=>row.classList.remove('dragging'));
-        row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over');});
-        row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
-        row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');if(dragSrcId&&dragSrcId!==ev.id)reorderEvents(dragSrcId,ev.id,space.id);});
-        evSec.appendChild(row);
-      });
-    }
-    body.appendChild(evSec);
-
-    const totalEvPax=evs.reduce((s,e)=>s+(parseInt(e.maxPax)||0),0);
-    if (evs.length>0) {
-      const pct=Math.min(Math.round(totalReg/(totalEvPax||1)*100),100);
-      const fc=pct>=100?'fill-over':pct>=80?'fill-warn':'fill-ok';
-      const bar=document.createElement('div'); bar.className='occ-bar';
-      bar.innerHTML=`<div class="occ-fill ${fc}" style="width:${pct}%"></div>`;
-      body.appendChild(bar);
-    }
-
-    const form=document.createElement('div'); form.className='add-form';
-    form.innerHTML=`
-      <div class="add-form-title">→ Adicionar evento</div>
-      <div class="conflict-alert" id="conflict-${space.id}"></div>
-      <div class="form-row">
-        <div class="fg fg-xs"><label class="fl">Hora</label><input type="number" class="fi" placeholder="09" min="0" max="23" id="th-${space.id}" oninput="checkConflict('${space.id}')"></div>
-        <div class="time-sep">:</div>
-        <div class="fg fg-xs"><label class="fl">Min</label><input type="number" class="fi" placeholder="00" min="0" max="59" id="tm-${space.id}" oninput="checkConflict('${space.id}')"></div>
-        <div class="fg fg-lg"><label class="fl">Nome da atividade</label><input type="text" class="fi fi-text" placeholder="Ex: Visita guiada" id="n-${space.id}"></div>
-        <div class="fg fg-md"><label class="fl">Vagas máx.</label><input type="number" class="fi" placeholder="${space.cap}" min="1" max="${space.cap}" id="p-${space.id}"></div>
-        <div class="fg fg-xs"><label class="fl">Duração</label><input type="text" class="fi fi-text" placeholder="1h30" id="dur-${space.id}" style="text-align:center" onblur="normalizeDuracaoInput(this)"></div>
-        <div class="fg fg-md"><label class="fl">Ciclo</label><select class="fi fi-select" id="ciclo-${space.id}"><option value="">Todos</option><option value="2">2.º ciclo (5.º/6.º)</option><option value="3">3.º ciclo (7.º-9.º)</option><option value="sec">Secundário (10.º-12.º)</option></select></div>
-        <button class="btn-add" onclick="addEvent('${space.id}')">+ Adicionar</button>
-        <button class="btn-add" style="background:#e05555;" onclick="addReservadoEvento('${space.id}')">🔧 Reservado</button>
-      </div>
-      <div class="form-row form-row-full">
-        <div class="fg fg-full">
-          <label class="fl">+ Informação / Sinopse (opcional)</label>
-          <textarea class="fi fi-area fi-text" placeholder="Descrição breve do evento, artistas, programa..." id="syn-${space.id}"></textarea>
-        </div>
-      </div>`;
-    body.appendChild(form);
-    card.appendChild(body);
-    c.appendChild(card);
-  });
-}
-
-async function addEvent(spaceId) {
-  const name=document.getElementById('n-'+spaceId).value.trim();
-  const time=getTimeStr(spaceId);
-  const synopsis=document.getElementById('syn-'+spaceId).value.trim();
-  const duracao=document.getElementById('dur-'+spaceId).value.trim();
-  const ciclo=document.getElementById('ciclo-'+spaceId).value;
-  const pax=parseInt(document.getElementById('p-'+spaceId).value)||SPACES.find(s=>s.id===spaceId).cap;
-  if (!name){toast('Escreve o nome da atividade');return;}
-  if (hasBlockingConflict(spaceId, time)) {
-    toast('🚫 Já existe um evento às '+time+' neste espaço!');
-    return;
-  }
-  const order=events.filter(e=>e.day===activeDay&&e.spaceId===spaceId).length;
-  const ev={id:'ev_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),day:activeDay,spaceId,time,name,synopsis,duracao,ciclo,maxPax:pax,registrations:0,order};
-  events.push(ev); save(); openCards[spaceId+activeDay]=true;
-  await api('addEvent',{event:ev});
-  toast('Evento adicionado ✓'); renderSpaces();
-}
-
-async function addReservadoEvento(spaceId) {
-  const time = getTimeStr(spaceId);
-  if (hasBlockingConflict(spaceId, time)) {
-    toast('🚫 Já existe um evento às '+time+' neste espaço!');
-    return;
-  }
-  const motivo = prompt('Motivo (opcional, ex: Montagem de som):') ?? '';
-  if (motivo === null) return; // cancelou
-  const descricao = motivo.trim() || 'Reservado / Em montagem';
-  const order = events.filter(e=>e.day===activeDay&&e.spaceId===spaceId).length;
-  const ev = {
-    id: 'res_ev_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
-    day: activeDay, spaceId, time,
-    name: '🔧 '+descricao,
-    synopsis: '', duracao: '', ciclo: '',
-    maxPax: 0, registrations: 0, order,
-    tipo: 'reservado'
-  };
-  events.push(ev); save(); openCards[spaceId+activeDay]=true;
-  await api('addEvent', {event: ev});
-  toast('Slot marcado como reservado 🔧'); renderSpaces();
-}
-
-async function delEvent(evId) {
-  if (!confirm('Remover este evento?')) return;
-  events=events.filter(e=>e.id!==evId); save();
-  await api('deleteEvent',{eventId:evId});
-  toast('Evento removido'); renderSpaces();
-}
-
-async function reorderEvents(srcId,targetId,spaceId) {
-  const dayEvs=events.filter(e=>e.day===activeDay&&e.spaceId===spaceId).sort((a,b)=>(a.order||0)-(b.order||0));
-  const si=dayEvs.findIndex(e=>e.id===srcId), ti=dayEvs.findIndex(e=>e.id===targetId);
-  if (si<0||ti<0) return;
-  const [moved]=dayEvs.splice(si,1); dayEvs.splice(ti,0,moved);
-  dayEvs.forEach((e,i)=>{const ev=events.find(ev=>ev.id===e.id);if(ev)ev.order=i;});
-  save(); await api('reorderEvents',{dayEvs:dayEvs.map((e,i)=>({id:e.id,order:i}))});
-  renderSpaces();
-}
-
-load();
-
-// ── CONGRESSO 9.º ANO ──
-const C9_CURSOS_MANHA = {
+const CURSOS_MANHA = {
   '1': 'Técnico/a de Ação Educativa',
   '2': 'Técnico/a Auxiliar de Saúde',
   '3': 'Técnico/a de Informática de Gestão',
@@ -1438,344 +380,338 @@ const C9_CURSOS_MANHA = {
   '7': 'Técnico/a de Eletrónica e Automação',
   '8': 'Técnico/a de Multimédia'
 };
-const C9_CURSOS_TARDE = {
-  'CT': 'Ciências e Tecnologias',
-  'AV': 'Artes Visuais',
-  'LH': 'Línguas e Humanidades',
+
+const CURSOS_TARDE = {
+  'CT':  'Ciências e Tecnologias',
+  'AV':  'Artes Visuais',
+  'LH':  'Línguas e Humanidades',
   'CSE': 'Ciências Socioeconómicas'
 };
-const C9_COR_MANHA = { '1':'c9-cor-1','2':'c9-cor-2','3':'c9-cor-3','4':'c9-cor-4','5':'c9-cor-5','6':'c9-cor-6','7':'c9-cor-7','8':'c9-cor-8' };
-const C9_COR_TARDE = { 'CT':'c9-cor-CT','AV':'c9-cor-AV','LH':'c9-cor-LH','CSE':'c9-cor-CSE' };
 
-let c9Loaded = false;
+// ── Verificar se já existe resposta (ao preencher nome) ──
+let jaInscrito = false;
 
-async function loadCongresso9() {
-  const salasEl  = document.getElementById('c9-salas');
-  const turmasEl = document.getElementById('c9-turmas');
-  salasEl.innerHTML  = '<div class="c9-loading">A calcular salas…</div>';
-  turmasEl.innerHTML = '<div class="c9-loading">A carregar inscrições…</div>';
-
-  const [rSessoes, rTurmas] = await Promise.all([
-    apiGet({ action: 'getCongresso9Sessoes' }),
-    apiGet({ action: 'getCongresso9Turma' })
-  ]);
-
-  renderC9Salas(rSessoes);
-  renderC9Turmas(rTurmas);
-  c9Loaded = true;
-}
-
-function renderC9Salas(r) {
-  const el = document.getElementById('c9-salas');
-  if (!r || !r.sessoes || !r.sessoes.length) {
-    el.innerHTML = '<div class="c9-empty">Ainda não há inscrições suficientes para criar salas.</div>';
+async function verificarJaInscrito() {
+  const escola = document.getElementById('escola').value.trim();
+  const turma  = document.getElementById('turma').value.trim();
+  const nome   = document.getElementById('nome').value.trim();
+  if (!escola || !turma || !nome) {
+    jaInscrito = false;
+    document.getElementById('aviso-substituir').style.display = 'none';
+    document.getElementById('btn-submeter').textContent = 'Registar as minhas preferências ✓';
     return;
   }
+  try {
+    const url = SCRIPT_URL + '?action=getCongresso9Turma&escola=' + encodeURIComponent(escola) + '&turma=' + encodeURIComponent(turma);
+    const r = await fetch(url);
+    const data = await r.json();
+    const existe = data.alunos && data.alunos.some(a => a.nome.trim().toLowerCase() === nome.toLowerCase());
+    jaInscrito = existe;
+    document.getElementById('aviso-substituir').style.display = existe ? '' : 'none';
+    document.getElementById('btn-submeter').textContent = existe
+      ? 'Substituir a minha resposta anterior ✓'
+      : 'Registar as minhas preferências ✓';
+  } catch(e) { /* silencioso */ }
+}
 
-  // Separar sessões normais das extra
-  const sessoesNormais = r.sessoes.filter(s => !s.extra);
-  const sessoesExtra   = r.sessoes.filter(s => s.extra);
+// ── Turmas ──
+function updateTurmas() {
+  const escola = document.getElementById('escola').value;
+  const sel = document.getElementById('turma');
+  sel.innerHTML = '<option value="">— escolhe —</option>';
+  if (escola && TURMAS_DB[escola]) {
+    TURMAS_DB[escola].forEach(t => {
+      const o = document.createElement('option');
+      o.value = t; o.textContent = t;
+      sel.appendChild(o);
+    });
+  }
+}
 
-  // Agrupar normais por hora
-  const porHora = {};
-  sessoesNormais.forEach(s => {
-    if (!porHora[s.hora]) porHora[s.hora] = [];
-    porHora[s.hora].push(s);
+// ── Drag & drop prioridades ──
+function initDrag(listId) {
+  const list = document.getElementById(listId);
+  let dragSrc = null;
+
+  list.querySelectorAll('.prio-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      dragSrc = item;
+      item.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    item.addEventListener('dragend', () => {
+      item.classList.remove('dragging');
+      list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+      updateNums(list);
+      atualizarExtras();
+      atualizarCursoFavHint();
+    });
+    item.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+      item.classList.add('drag-over');
+    });
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      if (dragSrc !== item) {
+        const items = [...list.querySelectorAll('.prio-item')];
+        const srcIdx = items.indexOf(dragSrc);
+        const tgtIdx = items.indexOf(item);
+        if (srcIdx < tgtIdx) list.insertBefore(dragSrc, item.nextSibling);
+        else list.insertBefore(dragSrc, item);
+      }
+    });
+  });
+}
+
+function updateNums(list) {
+  list.querySelectorAll('.prio-item').forEach((item, i) => {
+    item.querySelector('.prio-num').textContent = i + 1;
+  });
+}
+
+initDrag('prio-manha');
+initDrag('prio-tarde');
+
+// ── Touch (mobile) ──
+function initTouch(listId) {
+  const list = document.getElementById(listId);
+  let touchItem = null, startY = 0, clone = null;
+
+  list.querySelectorAll('.prio-item').forEach(item => {
+    item.addEventListener('touchstart', e => {
+      touchItem = item;
+      startY = e.touches[0].clientY;
+      clone = item.cloneNode(true);
+      clone.style.cssText = `position:fixed;left:${item.getBoundingClientRect().left}px;top:${item.getBoundingClientRect().top}px;width:${item.offsetWidth}px;opacity:.8;pointer-events:none;z-index:9999;`;
+      document.body.appendChild(clone);
+      item.style.opacity = '.3';
+    }, {passive:true});
+
+    item.addEventListener('touchmove', e => {
+      if (!clone) return;
+      const dy = e.touches[0].clientY - startY;
+      clone.style.top = (item.getBoundingClientRect().top + dy) + 'px';
+      const els = document.elementsFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+      const target = els.find(el => el.classList.contains('prio-item') && el !== touchItem);
+      if (target) {
+        list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+        target.classList.add('drag-over');
+      }
+    }, {passive:true});
+
+    item.addEventListener('touchend', e => {
+      if (!clone) return;
+      clone.remove(); clone = null;
+      touchItem.style.opacity = '';
+      const els = document.elementsFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      const target = els.find(el => el.classList.contains('prio-item') && el !== touchItem);
+      if (target) {
+        const items = [...list.querySelectorAll('.prio-item')];
+        const srcIdx = items.indexOf(touchItem);
+        const tgtIdx = items.indexOf(target);
+        if (srcIdx < tgtIdx) list.insertBefore(touchItem, target.nextSibling);
+        else list.insertBefore(touchItem, target);
+      }
+      list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+      updateNums(list);
+      atualizarExtras();
+      atualizarCursoFavHint();
+    });
+  });
+}
+
+initTouch('prio-manha');
+initTouch('prio-tarde');
+
+// ── Obter prioridades ──
+function getPrios(listId) {
+  return [...document.getElementById(listId).querySelectorAll('.prio-item')]
+    .map(item => item.dataset.id);
+}
+
+// ── Sessões extra: mostrar apenas as que NÃO estão no top escolhido ──
+// Manhã: top 3 já vão; mostrar as restantes 5
+// Tarde: top 2 já vão; mostrar as restantes 2
+function atualizarExtras() {
+  const prioManha = getPrios('prio-manha');
+  const prioTarde = getPrios('prio-tarde');
+
+  // Top 3 manhã (que serão atribuídas)
+  const top3Manha = new Set(prioManha.slice(0, 3));
+  // Top 2 tarde
+  const top2Tarde = new Set(prioTarde.slice(0, 2));
+
+  // Cursos manhã que ficam de fora
+  const extraManhaIds = prioManha.slice(3); // posições 4-8 na lista atual
+  // Áreas tarde que ficam de fora
+  const extraTardeIds = prioTarde.slice(2); // posições 3-4
+
+  // Render manhã extras
+  const elManha = document.getElementById('extra-manha');
+  elManha.innerHTML = '';
+  extraManhaIds.forEach(id => {
+    if (!CURSOS_MANHA[id]) return;
+    const div = document.createElement('label');
+    div.className = 'check-item';
+    div.dataset.id = id;
+    div.innerHTML = `<input type="checkbox" name="extra-manha" value="${id}">
+      <span class="check-item-name">${CURSOS_MANHA[id]}</span>`;
+    elManha.appendChild(div);
   });
 
-  function corDoCurso(s) {
-    for (const [id, nome] of Object.entries(C9_CURSOS_MANHA)) {
-      if (s.curso && s.curso === nome) return C9_COR_MANHA[id] || 'c9-cor-8';
+  // Render tarde extras
+  const elTarde = document.getElementById('extra-tarde');
+  elTarde.innerHTML = '';
+  extraTardeIds.forEach(id => {
+    if (!CURSOS_TARDE[id]) return;
+    const div = document.createElement('label');
+    div.className = 'check-item';
+    div.dataset.id = id;
+    div.innerHTML = `<input type="checkbox" name="extra-tarde" value="${id}">
+      <span class="check-item-name">${CURSOS_TARDE[id]}</span>`;
+    elTarde.appendChild(div);
+  });
+
+  // Se não houver extras, esconder secção
+  document.getElementById('extra-manha-section').style.display = extraManhaIds.length ? '' : 'none';
+  document.getElementById('extra-tarde-section').style.display = extraTardeIds.length ? '' : 'none';
+}
+
+// ── Label dinâmico da checkbox "já escolhi" ──
+function atualizarCursoFavHint() {
+  const prioManha = getPrios('prio-manha');
+  const prioTarde = getPrios('prio-tarde');
+  const top1M = CURSOS_MANHA[prioManha[0]] || '';
+  const top1T = CURSOS_TARDE[prioTarde[0]] || '';
+  const lbl = document.getElementById('chk-label-cursos');
+  if (lbl) {
+    if (top1M && top1T) lbl.textContent = top1M + ' e ' + top1T + '.';
+    else if (top1M)     lbl.textContent = top1M + '.';
+    else                lbl.textContent = 'as minhas preferências acima.';
+  }
+}
+
+// ── Mostrar/esconder campo de texto consoante checkbox ──
+function toggleCursoFav() {
+  const checked = document.getElementById('chk-ja-escolhi').checked;
+  const wrap    = document.getElementById('field-curso-fav-wrap');
+  const field   = document.getElementById('field-curso-fav');
+  wrap.style.display = checked ? 'none' : '';
+  // remover/adicionar asterisco obrigatório
+  field.classList.toggle('field-required', !checked);
+  if (checked) document.getElementById('curso-fav').value = '';
+}
+
+// Inicializar extras e hint
+atualizarExtras();
+atualizarCursoFavHint();
+
+// ── Obter extras selecionados ──
+function getExtras(name) {
+  return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(el => el.value);
+}
+
+// ── Submeter ──
+async function submeter() {
+  const escola    = document.getElementById('escola').value.trim();
+  const turma     = document.getElementById('turma').value.trim();
+  const nome      = document.getElementById('nome').value.trim();
+  const cursoFav  = document.getElementById('curso-fav').value.trim();
+
+  const msgErr = document.getElementById('msg-error');
+  msgErr.style.display = 'none';
+
+  if (!escola)   { showError('Escolhe a tua escola.'); return; }
+  if (!turma)    { showError('Escolhe a tua turma.'); return; }
+  if (!nome)     { showError('Escreve o teu nome completo.'); return; }
+
+  const jaEscolheu = document.getElementById('chk-ja-escolhi').checked;
+  if (!jaEscolheu && !cursoFav) {
+    showError('Por favor preenche o campo "O curso de que gosto mais é…" — pode ser uma palavra, um exemplo, o que quiseres! Ou marca a opção "As minhas escolhas acima já refletem as áreas que mais me interessam".');
+    document.getElementById('curso-fav').focus();
+    return;
+  }
+  // Se marcou a checkbox, guardar as escolhas do top como cursoFav
+  const cursoFavFinal = jaEscolheu
+    ? 'Já refletido nas escolhas: ' + (CURSOS_MANHA[getPrios('prio-manha')[0]] || '') + ' / ' + (CURSOS_TARDE[getPrios('prio-tarde')[0]] || '')
+    : cursoFav;
+
+  const prioManha  = getPrios('prio-manha');
+  const prioTarde  = getPrios('prio-tarde');
+  const extraManha = getExtras('extra-manha');
+  const extraTarde = getExtras('extra-tarde');
+
+  document.getElementById('form-area').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+
+  try {
+    const r = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action:     'submeterCongresso9',
+        escola, turma, nome,
+        prioManha:  prioManha.join(','),
+        prioTarde:  prioTarde.join(','),
+        extraManha: extraManha.join(','),
+        extraTarde: extraTarde.join(','),
+        cursoFav:   cursoFavFinal,
+        substituir: jaInscrito
+      })
+    });
+    const data = await r.json();
+    document.getElementById('loading').style.display = 'none';
+
+    if (!data.ok) {
+      document.getElementById('form-area').style.display = 'block';
+      showError(data.error || 'Erro ao registar. Tenta novamente.');
+      return;
     }
-    for (const [id, nome] of Object.entries(C9_CURSOS_TARDE)) {
-      if (s.curso && s.curso === nome) return C9_COR_TARDE[id] || 'c9-cor-8';
-    }
-    return 'c9-cor-8';
-  }
 
-  function renderSalaCard(s, isExtra) {
-    const alunos = s.alunos || [];
-    const corClass = corDoCurso(s);
-    let html = '';
-    if (isExtra) {
-      // Card âmbar para extras
-      html += `<div class="c9-sala-card" style="border:2px solid var(--amber);opacity:0.95">
-        <div class="c9-sala-header" style="background:var(--amber-bg);border-bottom:1px solid var(--amber)">
-          <span class="c9-sala-name" style="color:var(--amber)">⏳ A calendarizar</span>
-          <span class="c9-sala-count" style="color:var(--amber)">${alunos.length} pedido${alunos.length!==1?'s':''}</span>
-        </div>
-        <div class="c9-sala-curso" style="background:var(--amber-bg);color:var(--amber);font-weight:600">${escH(s.curso || '')}</div>`;
-    } else {
-      html += `<div class="c9-sala-card">
-        <div class="c9-sala-header ${corClass}">
-          <span class="c9-sala-name">${escH(s.sala || 'Sala ?')}</span>
-          <span class="c9-sala-count">${alunos.length} aluno${alunos.length!==1?'s':''}</span>
-        </div>
-        <div class="c9-sala-curso">${escH(s.curso || '')}</div>`;
-    }
-    html += `<div class="c9-sala-alunos">`;
-    alunos.forEach((a, i) => {
-      const nomeAluno = typeof a === 'string' ? a : (a.nome || String(a));
-      html += `<div class="c9-aluno-row">
-        <span class="c9-aluno-num">${i+1}.</span>
-        <span>${escH(nomeAluno)}</span>
-      </div>`;
-    });
-    html += `</div></div>`;
-    return html;
-  }
-
-  let html = '';
-
-  // Sessões normais agrupadas por hora
-  Object.keys(porHora).sort().forEach(hora => {
-    html += `<div class="c9-hora-block">
-      <div class="c9-hora-title">${escH(hora)}</div>
-      <div class="c9-salas-grid">`;
-    porHora[hora].forEach(s => { html += renderSalaCard(s, false); });
-    html += `</div></div>`;
-  });
-
-  // Secção de pedidos extra — a calendarizar
-  if (sessoesExtra.length > 0) {
-    html += `<div class="c9-hora-block" style="margin-top:2rem">
-      <div class="c9-hora-title" style="color:var(--amber);border-bottom-color:var(--amber)">
-        ⏳ Pedidos extra — a calendarizar
-        <span style="font-weight:400;font-family:inherit;text-transform:none;letter-spacing:0;margin-left:8px;font-size:11px;color:var(--text3)">Estes alunos pediram sessões adicionais além das suas 3 rondas obrigatórias. Precisam de horário.</span>
-      </div>
-      <div class="c9-salas-grid">`;
-    sessoesExtra.forEach(s => { html += renderSalaCard(s, true); });
-    html += `</div></div>`;
-  }
-
-  el.innerHTML = html;
-}
-
-function renderC9Turmas(r) {
-  const el = document.getElementById('c9-turmas');
-  if (!r || !r.alunos || !r.alunos.length) {
-    el.innerHTML = '<div class="c9-empty">Ainda não há inscrições no Congresso 9.º Ano.</div>';
-    return;
-  }
-
-  // Cores para as posições de prioridade
-  const coresManha = ['#2563eb','#7c3aed','#db2777','#ea580c','#65a30d','#0891b2','#b45309','#374151'];
-  const coresTarde = { 'CT':'#1d4ed8','AV':'#9333ea','LH':'#15803d','CSE':'#b91c1c' };
-
-  // Agrupar por escola, depois por turma
-  const porEscola = {};
-  r.alunos.forEach(a => {
-    const esc = a.escola || '—';
-    if (!porEscola[esc]) porEscola[esc] = {};
-    const t = a.turma || '—';
-    if (!porEscola[esc][t]) porEscola[esc][t] = [];
-    porEscola[esc][t].push(a);
-  });
-
-  const ordemEscola = Object.keys(porEscola).sort();
-  let html = '';
-
-  ordemEscola.forEach(escola => {
-    html += `<div class="c9-escola-bloco">
-      <div class="c9-escola-titulo">${escH(escola)}</div>`;
-
-    const turmas = Object.keys(porEscola[escola]).sort();
-    turmas.forEach(turma => {
-      const alunos = porEscola[escola][turma];
-      html += `<div class="c9-turma-card">
-        <div class="c9-turma-card-head">
-          <span class="c9-turma-card-label">Turma ${escH(turma)}</span>
-          <span class="c9-turma-card-count">${alunos.length} aluno${alunos.length!==1?'s':''}</span>
-        </div>
-        <table class="c9-turma-tabela">
-          <thead><tr>
-            <th>Aluno</th>
-            <th>Preferências — Manhã (3 rondas)</th>
-            <th>Preferências — Tarde (2 rondas)</th>
-          </tr></thead>
-          <tbody>`;
-
-      alunos.sort((a,b) => (a.nome||'').localeCompare(b.nome||'')).forEach(a => {
-        const idsManha = (a.prioManha||'').split(',').map(x=>x.trim()).filter(Boolean);
-        const idsTarde = (a.prioTarde||'').split(',').map(x=>x.trim()).filter(Boolean);
-
-        // Manhã: lista numerada, top 3 destacado
-        let htmlManha = '<div class="c9-prio-lista">';
-        idsManha.forEach((id, i) => {
-          const nome = C9_CURSOS_MANHA[id] || id;
-          const cor = coresManha[parseInt(id)-1] || '#888';
-          const isTop = i < 3;
-          htmlManha += `<div class="c9-prio-item">
-            <span class="c9-prio-num" style="background:${cor};opacity:${isTop?1:0.4}">${i+1}</span>
-            <span class="c9-prio-nome ${isTop?'c9-prio-top':''}" style="${!isTop?'opacity:0.5':''}">
-              ${isTop ? '' : '<s style="text-decoration:none;opacity:0.6">'}${escH(nome)}${isTop ? '' : '</s>'}
-            </span>
-          </div>`;
-        });
-        htmlManha += '</div>';
-
-        // Tarde: lista numerada, top 2 destacado
-        let htmlTarde = '<div class="c9-prio-lista">';
-        idsTarde.forEach((id, i) => {
-          const nome = C9_CURSOS_TARDE[id] || id;
-          const cor = coresTarde[id] || '#888';
-          const isTop = i < 2;
-          htmlTarde += `<div class="c9-prio-item">
-            <span class="c9-prio-num" style="background:${cor};opacity:${isTop?1:0.4}">${i+1}</span>
-            <span class="c9-prio-nome ${isTop?'c9-prio-top':''}" style="${!isTop?'opacity:0.5':''}">
-              ${escH(nome)}
-            </span>
-          </div>`;
-        });
-        htmlTarde += '</div>';
-
-        html += `<tr>
-          <td class="c9-td-nome">${escH(a.nome||'—')}</td>
-          <td>${htmlManha}</td>
-          <td>${htmlTarde}</td>
-        </tr>`;
-      });
-
-      html += `</tbody></table></div>`;
-    });
-
-    html += `</div>`;
-  });
-
-  el.innerHTML = html;
-}
-
-function switchC9Tab(tab) {
-  document.getElementById('c9tab-salas').classList.toggle('active', tab==='salas');
-  document.getElementById('c9tab-turmas').classList.toggle('active', tab==='turmas');
-  document.getElementById('c9-salas').style.display  = tab==='salas'  ? 'block' : 'none';
-  document.getElementById('c9-turmas').style.display = tab==='turmas' ? 'block' : 'none';
-}
-
-function escH(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-
-// ── PANORAMAS ──
-let panoramasInited = false;
-function initPanoramas() {
-  if (!panoramasInited) { panoramasInited = true; }
-}
-
-function switchPanTab(tab) {
-  document.getElementById('ptab-espaco').classList.toggle('active', tab==='espaco');
-  document.getElementById('ptab-escola').classList.toggle('active', tab==='escola');
-  document.getElementById('pan-espaco').style.display = tab==='espaco' ? 'block' : 'none';
-  document.getElementById('pan-escola').style.display = tab==='escola' ? 'block' : 'none';
-}
-
-async function loadPanoramaEspaco() {
-  const espaco = document.getElementById('pan-espaco-sel').value;
-  const res = document.getElementById('pan-espaco-result');
-  if (!espaco) { res.innerHTML=''; return; }
-  res.innerHTML = '<div class="pan-loading">A carregar…</div>';
-
-  // Filtrar eventos locais por espaço
-  const space = SPACES.find(s => s.name === espaco);
-  if (!space) { res.innerHTML='<div class="pan-empty">Espaço não encontrado.</div>'; return; }
-
-  let html = '';
-  let totalEvs = 0;
-  DAYS.forEach(day => {
-    const dayEvs = events.filter(e => e.spaceId === space.id && e.day === day.key)
-      .sort((a,b) => (a.time||'').localeCompare(b.time||''));
-    if (!dayEvs.length) return;
-    totalEvs += dayEvs.length;
-    html += `<div class="pan-day-block"><div class="pan-day-title">${day.full}</div>`;
-    dayEvs.forEach(ev => {
-      const reg = parseInt(ev.registrations)||0;
-      const pct = ev.maxPax>0 ? Math.round(reg/ev.maxPax*100) : 0;
-      const badge = pct>=100 ? 'ESGOTADO' : `${reg}/${ev.maxPax} pax`;
-      const badgeStyle = pct>=100 ? 'background:var(--red-bg);color:var(--red)' : pct>=80 ? 'background:var(--amber-bg);color:var(--amber)' : '';
-      html += `<div class="pan-ev-row">
-        <span class="pan-ev-time">${ev.time||'—'}</span>
-        <span class="pan-ev-name">${escHtml(ev.name||'')}${ev.synopsis?`<div style="font-size:11px;color:var(--text3);font-style:italic;margin-top:2px">${escHtml(ev.synopsis)}</div>`:''}</span>
-        ${ev.duracao?`<span class="pan-ev-dur">${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>`:''}
-        <span class="pan-ev-badge" style="${badgeStyle}">${badge}</span>
-      </div>`;
-    });
-    html += `</div>`;
-  });
-  if (!totalEvs) html = '<div class="pan-empty">Nenhuma atividade registada neste espaço.</div>';
-  res.innerHTML = html;
-}
-
-async function loadPanoramaEscola() {
-  const escola = document.getElementById('pan-escola-sel').value;
-  const res = document.getElementById('pan-escola-result');
-  if (!escola) { res.innerHTML=''; return; }
-  res.innerHTML = '<div class="pan-loading">A carregar…</div>';
-
-  // Buscar todas as inscrições e programa fixo desta escola via API
-  const r = await apiGet({ action:'getEscolaPanorama', escola });
-  if (!r || !r.turmas) {
-    res.innerHTML = '<div class="pan-empty">Não foi possível carregar os dados.</div>';
-    return;
-  }
-
-  const turmas = r.turmas; // [{turma, ano, items:[{day,time,name,tipo,duracao}]}]
-  if (!turmas.length) {
-    res.innerHTML = '<div class="pan-empty">Nenhuma turma com atividades registadas.</div>';
-    return;
-  }
-
-  // Ordenar turmas por ano + turma
-  const anoOrder = ['5.º','6.º','7.º','8.º','9.º','10.º','11.º','12.º'];
-  turmas.sort((a,b) => {
-    const ai = anoOrder.indexOf(a.ano), bi = anoOrder.indexOf(b.ano);
-    if (ai !== bi) return ai - bi;
-    return (a.turma||'').localeCompare(b.turma||'');
-  });
-
-  let html = '<div class="escola-grid">';
-  turmas.forEach(t => {
-    const label = t.turma ? `${t.ano} ${t.turma}` : t.ano;
-    // Determinar ciclo desta turma pelo ano
-    const anoCiclo = (ano => {
-      if (['5.º','6.º'].includes(ano)) return '2';
-      if (['7.º','8.º','9.º'].includes(ano)) return '3';
-      if (['10.º','11.º','12.º'].includes(ano)) return 'sec';
-      return '';
-    })(t.ano);
-    html += `<div class="turma-card"><div class="turma-card-head"><div class="turma-card-title">${escHtml(label)}</div></div><div class="turma-card-body">`;
-    // Filtrar items cujo ciclo não corresponde ao ano da turma
-    // O ciclo não vem na API, por isso cruzamos com os events locais pelo day+time+name
-    const itemsFiltrados = (t.items||[]).filter(ev => {
-      const evLocal = events.find(e => e.day === ev.day && e.time === ev.time && e.name === ev.name);
-      const ciclEv = (evLocal?.ciclo || ev.ciclo || '').toString().trim().toLowerCase();
-      if (!ciclEv || ciclEv === 'todos' || ciclEv === 'all') return true;
-      return ciclEv === anoCiclo;
-    });
-    if (!itemsFiltrados.length) {
-      html += `<div class="turma-no-ev">Sem atividades</div>`;
-    } else {
-      // Ordenar por dia + hora
-      const dayOrder = {'d22':0,'d23':1,'d24':2};
-      itemsFiltrados.sort((a,b) => {
-        const dd = (dayOrder[a.day]||0)-(dayOrder[b.day]||0);
-        if (dd) return dd;
-        return (a.time||'').localeCompare(b.time||'');
-      });
-      itemsFiltrados.forEach(ev => {
-        const dayLabel = DAYS.find(d=>d.key===ev.day)?.label || ev.day;
-        const dotClass = ev.tipo==='fixo' ? 'fixo' : 'livre';
-        html += `<div class="turma-ev-item">
-          <div class="turma-ev-dot ${dotClass}"></div>
-          <span class="turma-ev-day">${dayLabel}</span>
-          <span class="turma-ev-time">${ev.time||'—'}</span>
-          <span class="turma-ev-name">${escHtml(ev.name||ev.descricao||'')}${ev.duracao?`<span style="font-size:10px;color:var(--text3);margin-left:4px">${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>`:''}</span>
+    // Mostrar sucesso com sessões atribuídas
+    const det = document.getElementById('success-detail');
+    let html = `<p style="margin-bottom:12px">As tuas preferências foram registadas, <strong>${escHtml(nome)}</strong>.</p>`;
+    if (data.sessoes && data.sessoes.length) {
+      const principais = data.sessoes.filter(s => !s.extra);
+      const extras     = data.sessoes.filter(s => s.extra);
+      html += '<div style="text-align:left;margin-top:12px">';
+      principais.forEach(s => {
+        html += `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;padding:8px 10px;background:rgba(46,125,94,0.08);border-radius:6px;">
+          <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--green);white-space:nowrap">${escHtml(s.hora)}</span>
+          <span style="font-size:13px"><strong>${escHtml(s.nome)}</strong><br><span style="font-size:11px;color:var(--text2)">${escHtml(s.sala)}</span></span>
         </div>`;
       });
+      if (extras.length) {
+        html += `<div style="font-size:11px;font-family:monospace;color:var(--amber);font-weight:700;margin:12px 0 6px">Pedidos extra (sujeitos a disponibilidade):</div>`;
+        extras.forEach(s => {
+          html += `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;padding:7px 10px;background:var(--amber-bg);border-radius:6px;border:1px solid rgba(176,120,0,0.2);">
+            <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--amber);white-space:nowrap">${escHtml(s.hora)}</span>
+            <span style="font-size:13px">${escHtml(s.nome.replace(' (pedido extra)',''))}<br><span style="font-size:11px;color:var(--text2)">${escHtml(s.sala)}</span></span>
+          </div>`;
+        });
+      }
+      html += '</div>';
     }
-    html += `</div></div>`;
-  });
-  html += '</div>';
-  res.innerHTML = html;
+    det.innerHTML = html;
+    document.getElementById('msg-success').style.display = 'block';
+
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('form-area').style.display = 'block';
+    showError('Erro de ligação. Verifica a tua ligação à internet e tenta novamente.');
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('msg-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 </script>
 </body>
