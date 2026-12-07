@@ -220,17 +220,23 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
 .c9-aluno-row:last-child { border-bottom:none; }
 .c9-aluno-num { font-family:monospace; font-size:10px; color:var(--text3); width:18px; flex-shrink:0; }
 /* Por turma */
-.c9-turma-block { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:10px; overflow:hidden; }
-.c9-turma-header { padding:12px 16px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; background:var(--surface2); }
-.c9-turma-header:hover { background:var(--surface3); }
-.c9-turma-title { font-size:14px; font-weight:700; color:var(--text); }
-.c9-turma-meta { font-family:monospace; font-size:11px; color:var(--text3); }
-.c9-turma-body { display:none; padding:12px 16px; border-top:1px solid var(--border); }
-.c9-turma-block.open .c9-turma-body { display:block; }
-.c9-aluno-detail { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:8px 12px; margin-bottom:8px; font-size:12px; }
-.c9-aluno-detail:last-child { margin-bottom:0; }
-.c9-aluno-name { font-weight:700; color:var(--text); margin-bottom:4px; }
-.c9-aluno-prio { color:var(--text2); line-height:1.6; }
+.c9-escola-bloco { margin-bottom:2rem; }
+.c9-escola-titulo { font-family:monospace; font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.12em; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--border2); }
+.c9-turma-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:14px; overflow:hidden; }
+.c9-turma-card-head { background:var(--surface2); padding:10px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+.c9-turma-card-label { font-size:15px; font-weight:700; color:var(--text); }
+.c9-turma-card-count { font-family:monospace; font-size:11px; background:var(--surface3); border:1px solid var(--border2); border-radius:4px; padding:2px 8px; color:var(--text2); }
+.c9-turma-tabela { width:100%; border-collapse:collapse; font-size:12px; }
+.c9-turma-tabela th { background:var(--surface3); font-family:monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text3); padding:7px 12px; text-align:left; border-bottom:1px solid var(--border2); font-weight:700; }
+.c9-turma-tabela td { padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; color:var(--text); }
+.c9-turma-tabela tr:last-child td { border-bottom:none; }
+.c9-turma-tabela tr:hover td { background:var(--surface2); }
+.c9-td-nome { font-weight:600; color:var(--text); white-space:nowrap; width:160px; }
+.c9-prio-lista { display:flex; flex-direction:column; gap:3px; }
+.c9-prio-item { display:flex; align-items:center; gap:6px; }
+.c9-prio-num { font-family:monospace; font-size:10px; color:#fff; border-radius:3px; width:16px; height:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:700; }
+.c9-prio-nome { color:var(--text2); font-size:12px; }
+.c9-prio-top { color:var(--text); font-weight:600; }
 /* Cores dos cursos */
 .c9-cor-1  { background:#2563eb; }
 .c9-cor-2  { background:#7c3aed; }
@@ -560,7 +566,7 @@ const TURMAS_DB = {
   'Jácome Ratton': {
     '7.º': ['A','B'],
     '8.º': ['A','B'],
-    '9.º': ['A','B','C'],
+    '9.º': ['A','B','C','PIEF'],
     '10.º': ['A','B','E','F','H','I','J','L','P','Q','R'],
     '11.º': ['A','B','E','F','H','I','J','L','O','P'],
     '12.º': ['A','B','E','F','G','H','I','J','O','P']
@@ -1466,65 +1472,81 @@ function renderC9Salas(r) {
     return;
   }
 
-  // Agrupar por hora
+  // Separar sessões normais das extra
+  const sessoesNormais = r.sessoes.filter(s => !s.extra);
+  const sessoesExtra   = r.sessoes.filter(s => s.extra);
+
+  // Agrupar normais por hora
   const porHora = {};
-  r.sessoes.forEach(s => {
-    const k = s.hora;
-    if (!porHora[k]) porHora[k] = [];
-    porHora[k].push(s);
+  sessoesNormais.forEach(s => {
+    if (!porHora[s.hora]) porHora[s.hora] = [];
+    porHora[s.hora].push(s);
   });
 
-  let html = '';
-  Object.keys(porHora).sort().forEach(hora => {
-    html += `<div class="c9-hora-block">
-      <div class="c9-hora-title">${escH(hora)}</div>
-      <div class="c9-salas-grid">`;
+  function corDoCurso(s) {
+    for (const [id, nome] of Object.entries(C9_CURSOS_MANHA)) {
+      if (s.curso && s.curso === nome) return C9_COR_MANHA[id] || 'c9-cor-8';
+    }
+    for (const [id, nome] of Object.entries(C9_CURSOS_TARDE)) {
+      if (s.curso && s.curso === nome) return C9_COR_TARDE[id] || 'c9-cor-8';
+    }
+    return 'c9-cor-8';
+  }
 
-    porHora[hora].forEach(s => {
-      // Descobrir cor pelo curso
-      let corClass = 'c9-cor-8';
-      // Tentar encontrar ID pelo nome do curso
-      for (const [id, nome] of Object.entries(C9_CURSOS_MANHA)) {
-        if (s.curso && (s.curso.startsWith(nome) || nome.startsWith(s.curso.split(' (')[0]))) {
-          corClass = C9_COR_MANHA[id] || 'c9-cor-8';
-          break;
-        }
-      }
-      for (const [id, nome] of Object.entries(C9_CURSOS_TARDE)) {
-        if (s.curso && s.curso.startsWith(nome)) {
-          corClass = C9_COR_TARDE[id] || 'c9-cor-8';
-          break;
-        }
-      }
-
-      const alunos = s.alunos || [];
-      const extraTag = s.extra ? ' <span style="font-size:10px;background:#fff3cc;color:#b07800;padding:1px 5px;border-radius:3px;margin-left:4px">extra</span>' : '';
+  function renderSalaCard(s, isExtra) {
+    const alunos = s.alunos || [];
+    const corClass = corDoCurso(s);
+    let html = '';
+    if (isExtra) {
+      // Card âmbar para extras
+      html += `<div class="c9-sala-card" style="border:2px solid var(--amber);opacity:0.95">
+        <div class="c9-sala-header" style="background:var(--amber-bg);border-bottom:1px solid var(--amber)">
+          <span class="c9-sala-name" style="color:var(--amber)">⏳ A calendarizar</span>
+          <span class="c9-sala-count" style="color:var(--amber)">${alunos.length} pedido${alunos.length!==1?'s':''}</span>
+        </div>
+        <div class="c9-sala-curso" style="background:var(--amber-bg);color:var(--amber);font-weight:600">${escH(s.curso || '')}</div>`;
+    } else {
       html += `<div class="c9-sala-card">
         <div class="c9-sala-header ${corClass}">
           <span class="c9-sala-name">${escH(s.sala || 'Sala ?')}</span>
           <span class="c9-sala-count">${alunos.length} aluno${alunos.length!==1?'s':''}</span>
         </div>
-        <div class="c9-sala-curso">${escH(s.curso || '')}${extraTag}</div>
-        <div class="c9-sala-alunos">`;
-
-      if (!alunos.length) {
-        html += `<div style="font-size:12px;color:var(--text3);font-style:italic">Sem alunos atribuídos</div>`;
-      } else {
-        alunos.forEach((a, i) => {
-          const nomeAluno = typeof a === 'string' ? a : (a.nome || String(a));
-          const turmaAluno = typeof a === 'object' && a.turma ? ` <span style="font-size:10px;color:var(--text3)">(${escH(a.turma)})</span>` : '';
-          html += `<div class="c9-aluno-row">
-            <span class="c9-aluno-num">${i+1}.</span>
-            <span>${escH(nomeAluno)}${turmaAluno}</span>
-          </div>`;
-        });
-      }
-
-      html += `</div></div>`;
+        <div class="c9-sala-curso">${escH(s.curso || '')}</div>`;
+    }
+    html += `<div class="c9-sala-alunos">`;
+    alunos.forEach((a, i) => {
+      const nomeAluno = typeof a === 'string' ? a : (a.nome || String(a));
+      html += `<div class="c9-aluno-row">
+        <span class="c9-aluno-num">${i+1}.</span>
+        <span>${escH(nomeAluno)}</span>
+      </div>`;
     });
+    html += `</div></div>`;
+    return html;
+  }
 
+  let html = '';
+
+  // Sessões normais agrupadas por hora
+  Object.keys(porHora).sort().forEach(hora => {
+    html += `<div class="c9-hora-block">
+      <div class="c9-hora-title">${escH(hora)}</div>
+      <div class="c9-salas-grid">`;
+    porHora[hora].forEach(s => { html += renderSalaCard(s, false); });
     html += `</div></div>`;
   });
+
+  // Secção de pedidos extra — a calendarizar
+  if (sessoesExtra.length > 0) {
+    html += `<div class="c9-hora-block" style="margin-top:2rem">
+      <div class="c9-hora-title" style="color:var(--amber);border-bottom-color:var(--amber)">
+        ⏳ Pedidos extra — a calendarizar
+        <span style="font-weight:400;font-family:inherit;text-transform:none;letter-spacing:0;margin-left:8px;font-size:11px;color:var(--text3)">Estes alunos pediram sessões adicionais além das suas 3 rondas obrigatórias. Precisam de horário.</span>
+      </div>
+      <div class="c9-salas-grid">`;
+    sessoesExtra.forEach(s => { html += renderSalaCard(s, true); });
+    html += `</div></div>`;
+  }
 
   el.innerHTML = html;
 }
@@ -1536,47 +1558,88 @@ function renderC9Turmas(r) {
     return;
   }
 
-  // Agrupar por escola+turma
-  const grupos = {};
+  // Cores para as posições de prioridade
+  const coresManha = ['#2563eb','#7c3aed','#db2777','#ea580c','#65a30d','#0891b2','#b45309','#374151'];
+  const coresTarde = { 'CT':'#1d4ed8','AV':'#9333ea','LH':'#15803d','CSE':'#b91c1c' };
+
+  // Agrupar por escola, depois por turma
+  const porEscola = {};
   r.alunos.forEach(a => {
-    const k = (a.escola||'') + '||' + (a.turma||'');
-    if (!grupos[k]) grupos[k] = { escola: a.escola, turma: a.turma, alunos: [] };
-    grupos[k].alunos.push(a);
+    const esc = a.escola || '—';
+    if (!porEscola[esc]) porEscola[esc] = {};
+    const t = a.turma || '—';
+    if (!porEscola[esc][t]) porEscola[esc][t] = [];
+    porEscola[esc][t].push(a);
   });
 
+  const ordemEscola = Object.keys(porEscola).sort();
   let html = '';
-  Object.values(grupos).sort((a,b) => {
-    const ec = (a.escola||'').localeCompare(b.escola||'');
-    return ec !== 0 ? ec : (a.turma||'').localeCompare(b.turma||'');
-  }).forEach(g => {
-    const gKey = escH(g.escola + '||' + g.turma).replace(/[^a-z0-9]/gi,'_');
-    html += `<div class="c9-turma-block" id="c9g-${gKey}">
-      <div class="c9-turma-header" onclick="this.closest('.c9-turma-block').classList.toggle('open')">
-        <span class="c9-turma-title">${escH(g.turma||'—')} <span style="font-weight:400;font-size:12px;color:var(--text3)">${escH(g.escola||'')}</span></span>
-        <span class="c9-turma-meta">${g.alunos.length} aluno${g.alunos.length!==1?'s':''} ▼</span>
-      </div>
-      <div class="c9-turma-body">`;
 
-    g.alunos.forEach(a => {
-      const prioManha = (a.prioManha||'').split(',').map(id => {
-        const id2 = id.trim();
-        return C9_CURSOS_MANHA[id2] || id2;
-      }).filter(Boolean).join(' → ');
-      const prioTarde = (a.prioTarde||'').split(',').map(id => {
-        const id2 = id.trim();
-        return C9_CURSOS_TARDE[id2] || id2;
-      }).filter(Boolean).join(' → ');
+  ordemEscola.forEach(escola => {
+    html += `<div class="c9-escola-bloco">
+      <div class="c9-escola-titulo">${escH(escola)}</div>`;
 
-      html += `<div class="c9-aluno-detail">
-        <div class="c9-aluno-name">${escH(a.nome||'')}</div>
-        <div class="c9-aluno-prio">
-          <span style="font-family:monospace;font-size:10px;color:var(--text3)">MANHÃ:</span> ${escH(prioManha||'—')}<br>
-          <span style="font-family:monospace;font-size:10px;color:var(--text3)">TARDE:</span> ${escH(prioTarde||'—')}
+    const turmas = Object.keys(porEscola[escola]).sort();
+    turmas.forEach(turma => {
+      const alunos = porEscola[escola][turma];
+      html += `<div class="c9-turma-card">
+        <div class="c9-turma-card-head">
+          <span class="c9-turma-card-label">Turma ${escH(turma)}</span>
+          <span class="c9-turma-card-count">${alunos.length} aluno${alunos.length!==1?'s':''}</span>
         </div>
-      </div>`;
+        <table class="c9-turma-tabela">
+          <thead><tr>
+            <th>Aluno</th>
+            <th>Preferências — Manhã (3 rondas)</th>
+            <th>Preferências — Tarde (2 rondas)</th>
+          </tr></thead>
+          <tbody>`;
+
+      alunos.sort((a,b) => (a.nome||'').localeCompare(b.nome||'')).forEach(a => {
+        const idsManha = (a.prioManha||'').split(',').map(x=>x.trim()).filter(Boolean);
+        const idsTarde = (a.prioTarde||'').split(',').map(x=>x.trim()).filter(Boolean);
+
+        // Manhã: lista numerada, top 3 destacado
+        let htmlManha = '<div class="c9-prio-lista">';
+        idsManha.forEach((id, i) => {
+          const nome = C9_CURSOS_MANHA[id] || id;
+          const cor = coresManha[parseInt(id)-1] || '#888';
+          const isTop = i < 3;
+          htmlManha += `<div class="c9-prio-item">
+            <span class="c9-prio-num" style="background:${cor};opacity:${isTop?1:0.4}">${i+1}</span>
+            <span class="c9-prio-nome ${isTop?'c9-prio-top':''}" style="${!isTop?'opacity:0.5':''}">
+              ${isTop ? '' : '<s style="text-decoration:none;opacity:0.6">'}${escH(nome)}${isTop ? '' : '</s>'}
+            </span>
+          </div>`;
+        });
+        htmlManha += '</div>';
+
+        // Tarde: lista numerada, top 2 destacado
+        let htmlTarde = '<div class="c9-prio-lista">';
+        idsTarde.forEach((id, i) => {
+          const nome = C9_CURSOS_TARDE[id] || id;
+          const cor = coresTarde[id] || '#888';
+          const isTop = i < 2;
+          htmlTarde += `<div class="c9-prio-item">
+            <span class="c9-prio-num" style="background:${cor};opacity:${isTop?1:0.4}">${i+1}</span>
+            <span class="c9-prio-nome ${isTop?'c9-prio-top':''}" style="${!isTop?'opacity:0.5':''}">
+              ${escH(nome)}
+            </span>
+          </div>`;
+        });
+        htmlTarde += '</div>';
+
+        html += `<tr>
+          <td class="c9-td-nome">${escH(a.nome||'—')}</td>
+          <td>${htmlManha}</td>
+          <td>${htmlTarde}</td>
+        </tr>`;
+      });
+
+      html += `</tbody></table></div>`;
     });
 
-    html += `</div></div>`;
+    html += `</div>`;
   });
 
   el.innerHTML = html;
