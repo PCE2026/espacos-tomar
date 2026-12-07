@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Congresso 9.º Ano — Semana Cultural Tomar 2027</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f0f4f8;
+  --surface: #ffffff;
+  --surface2: #e8eef4;
+  --border: rgba(10,40,80,0.10);
+  --border2: rgba(10,40,80,0.20);
+  --text: #0d2040;
+  --text2: #3a5a80;
+  --text3: #8aaabb;
+  --accent: #1a5c8a;
+  --accent-light: #dceef8;
+  --accent2: #0f3f63;
+  --green: #2e7d5e;
+  --green-bg: #d4f0e4;
+  --amber: #b07800;
+  --amber-bg: #fff3cc;
+  --red: #c0392b;
+  --red-bg: #fde8e6;
+  --radius: 8px;
+  --radius-lg: 14px;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── Header ── */
+.header { background: var(--surface); border-bottom: 1px solid var(--border2); padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+.header-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.header-sub { font-size: 12px; color: var(--text2); font-family: monospace; }
+.header-back { font-size: 12px; color: var(--accent); text-decoration: none; font-family: monospace; }
+.header-back:hover { text-decoration: underline; }
+
+/* ── Main ── */
+.main { max-width: 680px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.section-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.section-sub { font-size: 14px; color: var(--text2); margin-bottom: 2rem; line-height: 1.6; }
+
+/* ── Card ── */
+.card { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+.card-title { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); font-family: monospace; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+.card-title .badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* ── Form fields ── */
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); font-family: monospace; margin-bottom: 6px; letter-spacing: .05em; text-transform: uppercase; }
+.field select, .field input[type=text], .field input[type=email] {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--border2); border-radius: var(--radius);
+  font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text);
+  transition: border-color .15s;
+}
+.field select:focus, .field input:focus { outline: none; border-color: var(--accent); }
+.fields-row { display: flex; gap: 12px; }
+.fields-row .field { flex: 1; }
+
+/* ── Prioridades drag ── */
+.prio-intro { font-size: 12px; color: var(--text2); font-family: monospace; margin-bottom: 10px; background: var(--accent-light); padding: 8px 10px; border-radius: var(--radius); border-left: 3px solid var(--accent); }
+.prio-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.prio-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface2); border: 1.5px solid var(--border2);
+  border-radius: var(--radius); padding: 10px 12px;
+  cursor: grab; user-select: none; transition: all .15s;
+}
+.prio-item:active { cursor: grabbing; }
+.prio-item.dragging { opacity: .4; }
+.prio-item.drag-over { border-color: var(--accent); background: var(--accent-light); }
+.prio-num { font-family: monospace; font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-light); border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.prio-name { font-size: 13px; font-weight: 500; flex: 1; }
+.prio-handle { font-size: 16px; color: var(--text3); cursor: grab; }
+
+/* ── Sessões atribuídas (resultado) ── */
+.resultado-block { background: var(--green-bg); border: 1.5px solid var(--green); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+.resultado-title { font-size: 14px; font-weight: 700; color: var(--green); margin-bottom: 1rem; font-family: monospace; }
+.sessao-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(46,125,94,0.2); }
+.sessao-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.sessao-hora { font-family: monospace; font-size: 12px; font-weight: 700; color: var(--green); background: rgba(46,125,94,0.1); padding: 3px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+.sessao-info { flex: 1; }
+.sessao-nome { font-size: 13px; font-weight: 600; }
+.sessao-sala { font-size: 11px; color: var(--text2); font-family: monospace; margin-top: 2px; }
+
+/* ── Botão submit ── */
+.btn-submit { width: 100%; padding: 14px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background .15s; }
+.btn-submit:hover { background: var(--accent2); }
+.btn-submit:disabled { background: var(--text3); cursor: not-allowed; }
+
+/* ── Estados ── */
+.msg-error { background: var(--red-bg); border: 1px solid rgba(192,57,43,0.3); color: var(--red); padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 1rem; font-family: monospace; display: none; }
+.msg-success { background: var(--green-bg); border: 1.5px solid var(--green); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center; display: none; }
+.msg-success-icon { font-size: 40px; margin-bottom: 10px; }
+.msg-success-title { font-size: 18px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+.msg-success-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.loading { text-align: center; padding: 2rem; color: var(--text2); font-family: monospace; font-size: 13px; display: none; }
+
+/* ── Aviso já inscrito ── */
+.msg-warning { background: var(--amber-bg); border: 1px solid rgba(176,120,0,0.3); color: var(--amber); padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 1rem; font-family: monospace; display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="header-back" href="index.html">← Voltar</a>
+  <div>
+    <div class="header-title">Congresso do 9.º Ano</div>
+    <div class="header-sub">23 de março de 2027 · Jácome Ratton</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="section-title">Escolha as tuas sessões</div>
+  <p class="section-sub">
+    Regista as tuas preferências para as sessões do Congresso do 9.º Ano.
+    De manhã vais assistir a <strong>3 sessões de cursos profissionais</strong> (uma em cada ronda).
+    À tarde participas nas <strong>2 primeiras áreas da tua lista</strong>.
+    As salas serão atribuídas automaticamente de acordo com as tuas preferências e a disponibilidade.
+  </p>
+
+  <div id="msg-error" class="msg-error"></div>
+  <div id="msg-warning" class="msg-warning"></div>
+
+  <!-- Formulário -->
+  <div id="form-area">
+
+    <!-- Identificação -->
+    <div class="card">
+      <div class="card-title">👤 Identificação</div>
+      <div class="fields-row">
+        <div class="field">
+          <label>Escola</label>
+          <select id="escola" onchange="updateTurmas()">
+            <option value="">— escolhe —</option>
+            <option value="Jácome Ratton">Jácome Ratton</option>
+            <option value="Gualdim Pais">Gualdim Pais</option>
+            <option value="Santa Iria">Santa Iria</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Turma</label>
+          <select id="turma">
+            <option value="">— escolhe escola —</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nome completo</label>
+        <input type="text" id="nome" placeholder="O teu nome completo">
+      </div>
+    </div>
+
+    <!-- Prioridades Manhã -->
+    <div class="card">
+      <div class="card-title">🌅 Sessões da Manhã <span class="badge">3 rondas · 11h00–13h15</span></div>
+      <div class="prio-intro">
+        Arrasta para ordenar por preferência. Vais ser colocado nas tuas <strong>top 3</strong>, uma em cada ronda (11h00, 11h45, 12h30).
+      </div>
+      <ul class="prio-list" id="prio-manha">
+        <li class="prio-item" draggable="true" data-id="1">
+          <span class="prio-num">1</span>
+          <span class="prio-name">Técnico/a de Ação Educativa</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="2">
+          <span class="prio-num">2</span>
+          <span class="prio-name">Técnico/a Auxiliar de Saúde</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="3">
+          <span class="prio-num">3</span>
+          <span class="prio-name">Técnico/a de Informática de Gestão</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="4">
+          <span class="prio-num">4</span>
+          <span class="prio-name">Técnico/a de Desporto</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="5">
+          <span class="prio-num">5</span>
+          <span class="prio-name">Técnico/a de Instalações Elétricas</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="6">
+          <span class="prio-num">6</span>
+          <span class="prio-name">Técnico/a de Desenvolvimento de Software</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="7">
+          <span class="prio-num">7</span>
+          <span class="prio-name">Técnico/a de Eletrónica e Automação</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="8">
+          <span class="prio-num">8</span>
+          <span class="prio-name">Técnico/a de Multimédia</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Prioridades Tarde -->
+    <div class="card">
+      <div class="card-title">🌇 Sessões da Tarde <span class="badge">2 rondas · 15h00–16h00</span></div>
+      <div class="prio-intro">
+        Arrasta para ordenar por preferência. Vais participar nas tuas <strong>2 primeiras opções</strong> (15h00 e 15h30).
+      </div>
+      <ul class="prio-list" id="prio-tarde">
+        <li class="prio-item" draggable="true" data-id="CT">
+          <span class="prio-num">1</span>
+          <span class="prio-name">Ciências e Tecnologias</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="AV">
+          <span class="prio-num">2</span>
+          <span class="prio-name">Artes Visuais</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="LH">
+          <span class="prio-num">3</span>
+          <span class="prio-name">Línguas e Humanidades</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+        <li class="prio-item" draggable="true" data-id="CSE">
+          <span class="prio-num">4</span>
+          <span class="prio-name">Ciências Socioeconómicas</span>
+          <span class="prio-handle">⠿</span>
+        </li>
+      </ul>
+    </div>
+
+    <button class="btn-submit" onclick="submeter()">Registar as minhas preferências ✓</button>
+
+  </div><!-- /form-area -->
+
+  <div id="loading" class="loading">A registar as tuas preferências…</div>
+
+  <!-- Sucesso -->
+  <div id="msg-success" class="msg-success">
+    <div class="msg-success-icon">✅</div>
+    <div class="msg-success-title">Preferências registadas!</div>
+    <div class="msg-success-sub" id="success-detail"></div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxP2hhejRgth5XYCqYGt58TLpip6PDHJihCZmXm4MfB1NPOXcqMqdOVtvsplj1iCfh-/exec";
+
+const TURMAS_DB = {
+  'Jácome Ratton': ['A','B','C'],
+  'Gualdim Pais':  ['A','B','C'],
+  'Santa Iria':    ['A','B','C']
+};
+
+function updateTurmas() {
+  const escola = document.getElementById('escola').value;
+  const sel = document.getElementById('turma');
+  sel.innerHTML = '<option value="">— escolhe —</option>';
+  if (escola && TURMAS_DB[escola]) {
+    TURMAS_DB[escola].forEach(t => {
+      const o = document.createElement('option');
+      o.value = t; o.textContent = t;
+      sel.appendChild(o);
+    });
+  }
+}
+
+// ── Drag & drop prioridades ──
+function initDrag(listId) {
+  const list = document.getElementById(listId);
+  let dragSrc = null;
+
+  list.querySelectorAll('.prio-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      dragSrc = item;
+      item.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    item.addEventListener('dragend', () => {
+      item.classList.remove('dragging');
+      list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+      updateNums(list);
+    });
+    item.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+      item.classList.add('drag-over');
+    });
+    item.addEventListener('drop', e => {
+      e.preventDefault();
+      if (dragSrc !== item) {
+        const items = [...list.querySelectorAll('.prio-item')];
+        const srcIdx = items.indexOf(dragSrc);
+        const tgtIdx = items.indexOf(item);
+        if (srcIdx < tgtIdx) list.insertBefore(dragSrc, item.nextSibling);
+        else list.insertBefore(dragSrc, item);
+      }
+    });
+  });
+}
+
+function updateNums(list) {
+  list.querySelectorAll('.prio-item').forEach((item, i) => {
+    item.querySelector('.prio-num').textContent = i + 1;
+  });
+}
+
+initDrag('prio-manha');
+initDrag('prio-tarde');
+
+// ── Reorder via toque (mobile) ──
+function initTouch(listId) {
+  const list = document.getElementById(listId);
+  let touchItem = null, startY = 0, clone = null;
+
+  list.querySelectorAll('.prio-item').forEach(item => {
+    item.addEventListener('touchstart', e => {
+      touchItem = item;
+      startY = e.touches[0].clientY;
+      clone = item.cloneNode(true);
+      clone.style.cssText = `position:fixed;left:${item.getBoundingClientRect().left}px;top:${item.getBoundingClientRect().top}px;width:${item.offsetWidth}px;opacity:.8;pointer-events:none;z-index:9999;`;
+      document.body.appendChild(clone);
+      item.style.opacity = '.3';
+    }, {passive:true});
+
+    item.addEventListener('touchmove', e => {
+      if (!clone) return;
+      const dy = e.touches[0].clientY - startY;
+      clone.style.top = (item.getBoundingClientRect().top + dy) + 'px';
+      const els = document.elementsFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+      const target = els.find(el => el.classList.contains('prio-item') && el !== touchItem);
+      if (target) {
+        list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+        target.classList.add('drag-over');
+      }
+    }, {passive:true});
+
+    item.addEventListener('touchend', e => {
+      if (!clone) return;
+      clone.remove(); clone = null;
+      touchItem.style.opacity = '';
+      const els = document.elementsFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      const target = els.find(el => el.classList.contains('prio-item') && el !== touchItem);
+      if (target) {
+        const items = [...list.querySelectorAll('.prio-item')];
+        const srcIdx = items.indexOf(touchItem);
+        const tgtIdx = items.indexOf(target);
+        if (srcIdx < tgtIdx) list.insertBefore(touchItem, target.nextSibling);
+        else list.insertBefore(touchItem, target);
+      }
+      list.querySelectorAll('.prio-item').forEach(i => i.classList.remove('drag-over'));
+      updateNums(list);
+    });
+  });
+}
+
+initTouch('prio-manha');
+initTouch('prio-tarde');
+
+// ── Obter prioridades ──
+function getPrios(listId) {
+  return [...document.getElementById(listId).querySelectorAll('.prio-item')]
+    .map(item => item.dataset.id);
+}
+
+// ── Submeter ──
+async function submeter() {
+  const escola = document.getElementById('escola').value.trim();
+  const turma  = document.getElementById('turma').value.trim();
+  const nome   = document.getElementById('nome').value.trim();
+
+  const msgErr = document.getElementById('msg-error');
+  msgErr.style.display = 'none';
+
+  if (!escola) { showError('Escolhe a tua escola.'); return; }
+  if (!turma)  { showError('Escolhe a tua turma.'); return; }
+  if (!nome)   { showError('Escreve o teu nome completo.'); return; }
+
+  const prioManha = getPrios('prio-manha');
+  const prioTarde = getPrios('prio-tarde');
+
+  document.getElementById('form-area').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+
+  try {
+    const r = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'submeterCongresso9',
+        escola, turma, nome,
+        prioManha: prioManha.join(','),
+        prioTarde: prioTarde.join(',')
+      })
+    });
+    const data = await r.json();
+    document.getElementById('loading').style.display = 'none';
+
+    if (!data.ok) {
+      document.getElementById('form-area').style.display = 'block';
+      showError(data.error || 'Erro ao registar. Tenta novamente.');
+      return;
+    }
+
+    // Mostrar sucesso com sessões atribuídas
+    const det = document.getElementById('success-detail');
+    let html = `<p style="margin-bottom:12px">As tuas sessões foram registadas, <strong>${escHtml(nome)}</strong>.</p>`;
+    if (data.sessoes && data.sessoes.length) {
+      html += '<div style="text-align:left;margin-top:12px">';
+      data.sessoes.forEach(s => {
+        html += `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;padding:8px 10px;background:rgba(46,125,94,0.08);border-radius:6px;">
+          <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--green);white-space:nowrap">${escHtml(s.hora)}</span>
+          <span style="font-size:13px"><strong>${escHtml(s.nome)}</strong><br><span style="font-size:11px;color:var(--text2)">${escHtml(s.sala)}</span></span>
+        </div>`;
+      });
+      html += '</div>';
+    }
+    det.innerHTML = html;
+    document.getElementById('msg-success').style.display = 'block';
+
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('form-area').style.display = 'block';
+    showError('Erro de ligação. Verifica a tua ligação à internet e tenta novamente.');
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('msg-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
