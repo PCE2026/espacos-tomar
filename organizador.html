@@ -314,6 +314,21 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
 .rep-sel-all { font-family: monospace; font-size: 10px; color: var(--accent); cursor: pointer; text-decoration: underline; margin-left: auto; }
 .rep-loading { font-family: monospace; font-size: 11px; color: var(--text3); padding: 8px 0; text-align: center; }
 .rep-summary { font-family: monospace; font-size: 11px; color: var(--text2); margin-top: 8px; padding: 6px 10px; background: var(--surface2); border-radius: var(--radius); border-left: 3px solid var(--accent); }
+
+/* ── INSCREVER TURMAS (lotação limitada) ── */
+.ins-info { font-family: monospace; font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+.ins-info b { color: var(--text); }
+.rep-turma-btn .ins-n { font-size: 10px; opacity: .7; font-weight: 400; }
+.ins-lista { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+.ins-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 12px; color: var(--text2); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 10px; }
+.ins-row span.ins-nome { flex: 1; }
+.ins-row input { width: 64px; padding: 3px 6px; font-family: monospace; font-size: 12px; border: 1px solid var(--border2); border-radius: var(--radius); text-align: center; }
+.ins-row input.invalido { border-color: var(--red); background: var(--red-bg); }
+.ins-total { font-family: monospace; font-size: 11px; margin-top: 8px; padding: 6px 10px; border-radius: var(--radius); background: var(--surface2); border-left: 3px solid var(--accent); color: var(--text2); }
+.ins-total.excede { border-left-color: var(--red); background: var(--red-bg); color: var(--red); }
+.ins-resultado { font-family: monospace; font-size: 11px; margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.ins-resultado .ok { color: var(--green); }
+.ins-resultado .erro { color: var(--red); }
 </style>
 </head>
 <body>
@@ -515,6 +530,23 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
   </div>
 </div>
 
+<!-- Modal: inscrever turmas num evento de lotação limitada -->
+<div class="modal-overlay" id="ins-overlay">
+  <div class="modal modal-max" id="ins-box" style="max-width:580px">
+    <div class="modal-title" id="ins-title">Replicar para outras turmas</div>
+    <div class="ins-info" id="ins-info"></div>
+    <div class="rep-escola-tabs" id="ins-escola-tabs"></div>
+    <div id="ins-ano-blocks" class="rep-ano-blocks"><div class="rep-loading">A carregar…</div></div>
+    <div class="ins-lista" id="ins-lista"></div>
+    <div class="ins-total" id="ins-total" style="display:none"></div>
+    <div class="ins-resultado" id="ins-resultado"></div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="insClose()" id="ins-btn-cancel">Cancelar</button>
+      <button class="btn-modal-ok" id="ins-btn-ok" onclick="insConfirm()">Inscrever ✓</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -633,6 +665,192 @@ function toast(msg) {
   setTimeout(()=>el.classList.remove('show'),2800);
 }
 async function init() { await syncEvents(); renderTabs(); renderSpaces(); }
+
+
+// ══════════════════════════════════════════════════════════════
+// INSCREVER OUTRAS TURMAS NUM EVENTO DE LOTAÇÃO LIMITADA
+// ══════════════════════════════════════════════════════════════
+// N.º de alunos por turma (Mapa de alunos 2026/2027). PIEF sem dados → preencher à mão.
+const ALUNOS_TURMA = {
+  'Gualdim Pais': {
+    '5.º': {A:23,B:20,C:22,D:20}, '6.º': {A:24,B:23,C:24}, '7.º': {A:16,B:15},
+    '8.º': {A:21,B:19,C:11},      '9.º': {A:13,B:22,C:15}
+  },
+  'Santa Iria': {
+    '5.º': {A:17,B:23,C:23,D:21}, '6.º': {A:22,B:21,C:21}, '7.º': {A:20,B:16,C:18},
+    '8.º': {A:18,B:15,C:8},       '9.º': {A:22,B:21,C:21}
+  },
+  'Jácome Ratton': {
+    '7.º': {A:14,B:14}, '8.º': {A:28,B:22}, '9.º': {A:23,B:28,C:21,PIEF:0},
+    '10.º': {A:25,B:15,E:10,F:24,H:13,I:20,J:6,L:14,P:6,Q:16,R:14},
+    '11.º': {A:28,B:19,E:8,F:22,H:13,I:16,J:22,L:7,O:3,P:8},
+    '12.º': {A:26,B:10,E:11,F:21,G:10,H:7,I:16,J:6,O:6,P:16}
+  }
+};
+
+let insEv = null;
+let insEscolaAtiva = '';
+let insOcupacao = {};          // 'Escola|Ano|Turma' -> true (já tem algo neste dia/hora)
+let insSel = new Map();        // 'Escola|Ano|Turma' -> n.º alunos (string do input)
+let insBusy = false;
+
+function cicloDoAno(ano) {
+  if (['5.º','6.º'].includes(ano)) return '2';
+  if (['7.º','8.º','9.º'].includes(ano)) return '3';
+  if (['10.º','11.º','12.º'].includes(ano)) return 'sec';
+  return '';
+}
+function insCicloOk(ano) {
+  const c = String(insEv.ciclo || '').trim().toLowerCase();
+  const t = cicloDoAno(ano);
+  return !(c && t && c !== t);
+}
+function insVagas() {
+  return (parseInt(insEv.maxPax)||0) - (parseInt(insEv.registrations)||0);
+}
+
+async function openInscreverTurmas(evId) {
+  const ev = events.find(e => e.id === evId);
+  if (!ev) return;
+  insEv = ev; insSel = new Map(); insOcupacao = {}; insBusy = false;
+  document.getElementById('ins-resultado').innerHTML = '';
+  document.getElementById('ins-btn-ok').style.display = '';
+  document.getElementById('ins-btn-cancel').textContent = 'Cancelar';
+  document.getElementById('ins-title').textContent = 'Replicar para outras turmas';
+  const dia = ev.day==='d22'?'22 mar':ev.day==='d23'?'23 mar':'24 mar';
+  const dur = ev.duracao ? ` · ⏱ ${formatDuracao(parseDuracao(ev.duracao))}` : '';
+  document.getElementById('ins-info').innerHTML =
+    `<b>${escHtml(ev.name)}</b><br>${dia} · ${escHtml(ev.time||'')}${dur} · ocupação ${parseInt(ev.registrations)||0}/${parseInt(ev.maxPax)||0} (${insVagas()} vagas livres)`;
+
+  const escolas = Object.keys(TURMAS_DB);
+  insEscolaAtiva = escolas[0];
+  const tabs = document.getElementById('ins-escola-tabs');
+  tabs.innerHTML = '';
+  escolas.forEach(e => {
+    const b = document.createElement('button');
+    b.className = 'rep-escola-tab' + (e===insEscolaAtiva ? ' active' : '');
+    b.textContent = e;
+    b.onclick = () => { insEscolaAtiva = e; tabs.querySelectorAll('.rep-escola-tab').forEach(x=>x.classList.toggle('active', x.textContent===e)); renderInsAnos(); };
+    tabs.appendChild(b);
+  });
+  document.getElementById('ins-overlay').classList.add('open');
+  document.getElementById('ins-ano-blocks').innerHTML = '<div class="rep-loading">A verificar ocupação de todas as turmas…</div>';
+  renderInsLista();
+
+  await Promise.all(escolas.map(async escola => {
+    const r = await apiGet({ action: 'getEscolaPanorama', escola });
+    if (!r || !r.turmas) return;
+    r.turmas.forEach(t => {
+      const clash = (t.items||[]).some(it =>
+        String(it.day) === String(ev.day) && normalizeTime(String(it.time)) === normalizeTime(String(ev.time)));
+      if (clash) insOcupacao[escola+'|'+t.ano+'|'+t.turma] = true;
+    });
+  }));
+  if (insEv === ev) renderInsAnos();
+}
+
+function insClose() {
+  document.getElementById('ins-overlay').classList.remove('open');
+  insEv = null;
+}
+
+function renderInsAnos() {
+  if (!insEv) return;
+  const c = document.getElementById('ins-ano-blocks');
+  c.innerHTML = '';
+  Object.keys(TURMAS_DB[insEscolaAtiva] || {}).forEach(ano => {
+    const block = document.createElement('div'); block.className = 'rep-ano-block';
+    const title = document.createElement('div'); title.className = 'rep-ano-title';
+    title.innerHTML = `<span>${ano}</span>`;
+    block.appendChild(title);
+    const row = document.createElement('div'); row.className = 'rep-turmas';
+    const cicloOk = insCicloOk(ano);
+    TURMAS_DB[insEscolaAtiva][ano].forEach(turma => {
+      const key = insEscolaAtiva+'|'+ano+'|'+turma;
+      const ocupada = !!insOcupacao[key];
+      const sel = insSel.has(key);
+      const n = (ALUNOS_TURMA[insEscolaAtiva]?.[ano]?.[turma]) || 0;
+      const btn = document.createElement('button');
+      btn.className = 'rep-turma-btn' + (!cicloOk||ocupada ? ' occupied' : sel ? ' selected' : '');
+      btn.disabled = !cicloOk || ocupada;
+      btn.title = !cicloOk ? 'Ciclo incompatível com este evento' : ocupada ? 'Já tem atividade/inscrição neste dia e hora' : '';
+      btn.innerHTML = `${(!cicloOk||ocupada)?'✕ ':''}${turma} <span class="ins-n">${n?n+' alunos':'?'}</span>`;
+      if (cicloOk && !ocupada) btn.onclick = () => {
+        if (insSel.has(key)) insSel.delete(key); else insSel.set(key, n ? String(n) : '');
+        renderInsAnos(); renderInsLista();
+      };
+      row.appendChild(btn);
+    });
+    block.appendChild(row);
+    c.appendChild(block);
+  });
+}
+
+function renderInsLista() {
+  const el = document.getElementById('ins-lista');
+  el.innerHTML = '';
+  insSel.forEach((val, key) => {
+    const [esc, ano, tur] = key.split('|');
+    const row = document.createElement('div'); row.className = 'ins-row';
+    row.innerHTML = `<span class="ins-nome">${escHtml(ano+' '+tur+' ('+esc+')')}</span><span>alunos</span>`;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '1'; inp.value = val;
+    inp.oninput = () => { insSel.set(key, inp.value); updateInsTotal(); };
+    row.appendChild(inp);
+    el.appendChild(row);
+  });
+  updateInsTotal();
+}
+
+function updateInsTotal() {
+  const el = document.getElementById('ins-total');
+  if (!insEv || insSel.size === 0) { el.style.display = 'none'; return; }
+  let total = 0, invalido = false;
+  insSel.forEach(v => { const n = parseInt(v); if (!(n >= 1)) invalido = true; else total += n; });
+  const vagas = insVagas();
+  el.style.display = 'block';
+  el.classList.toggle('excede', total > vagas);
+  el.textContent = `${insSel.size} turma${insSel.size!==1?'s':''} · ${total} aluno${total!==1?'s':''} / ${vagas} vagas livres` +
+    (total > vagas ? ' — excede a lotação: as últimas turmas poderão ser recusadas' : '') +
+    (invalido ? ' — indica o n.º de alunos de todas as turmas' : '');
+  document.querySelectorAll('#ins-lista input').forEach(i => i.classList.toggle('invalido', !(parseInt(i.value) >= 1)));
+}
+
+async function insConfirm() {
+  if (!insEv || insBusy) return;
+  if (insSel.size === 0) { toast('Seleciona pelo menos uma turma'); return; }
+  const turmas = [];
+  for (const [key, v] of insSel) {
+    const n = parseInt(v);
+    if (!(n >= 1)) { toast('Indica o n.º de alunos de todas as turmas'); return; }
+    const [school, year, cls] = key.split('|');
+    turmas.push({ school, year, class: cls, students: n });
+  }
+  insBusy = true;
+  const btn = document.getElementById('ins-btn-ok');
+  btn.disabled = true; btn.textContent = 'A inscrever…';
+  const r = await api('registerTurmasOrganizador', { eventId: insEv.id, turmas });
+  btn.disabled = false; btn.textContent = 'Inscrever ✓';
+  insBusy = false;
+  if (!r || !r.ok || !r.resultados) {
+    toast('Erro ao inscrever' + (r && r.error ? ': ' + r.error : ' (sem resposta do servidor)'));
+    return;
+  }
+  const res = document.getElementById('ins-resultado');
+  res.innerHTML = r.resultados.map(x => {
+    const [esc, ano, tur] = x.key.split('|');
+    const nome = escHtml(ano+' '+tur+' ('+esc+')');
+    return x.ok ? `<div class="ok">✓ ${nome} inscrita</div>` : `<div class="erro">✕ ${nome}: ${escHtml(x.error||'erro')}</div>`;
+  }).join('');
+  const nOk = r.resultados.filter(x => x.ok).length;
+  document.getElementById('ins-title').textContent = `${nOk} de ${r.resultados.length} turmas inscritas`;
+  btn.style.display = 'none';
+  document.getElementById('ins-btn-cancel').textContent = 'Fechar';
+  insSel = new Map();
+  document.getElementById('ins-lista').innerHTML = '';
+  document.getElementById('ins-total').style.display = 'none';
+  await syncEvents(); renderSpaces();
+}
 
 // ── Replicar: toggle ──
 function toggleReplicate() {
@@ -1311,7 +1529,7 @@ function renderSpaces() {
           ? `<span class="ev-name" style="color:#c0392b;font-family:monospace;">${ev.name}</span>`
           : `<span class="ev-name">${ev.name}</span>`;
         const badgeHtml = isReservadoEv ? '' : `<span class="ev-badge ${bc}">${bl}</span>`;
-        topRow.innerHTML=`<span class="drag-handle" title="Arrastar">⠿</span><span class="ev-time" style="${isReservadoEv?'color:#c0392b;':''}">${ev.time||'--:--'}${ev.duracao?`<span style="font-weight:400;font-size:10px;color:var(--text3);margin-left:4px">${formatDuracao(parseDuracao(ev.duracao))}</span>`:''}</span>${evNameHtml}${badgeHtml}<button class="ev-del" onclick="delEvent('${ev.id}')">✕</button>`;
+        topRow.innerHTML=`<span class="drag-handle" title="Arrastar">⠿</span><span class="ev-time" style="${isReservadoEv?'color:#c0392b;':''}">${ev.time||'--:--'}${ev.duracao?`<span style="font-weight:400;font-size:10px;color:var(--text3);margin-left:4px">${formatDuracao(parseDuracao(ev.duracao))}</span>`:''}</span>${evNameHtml}${badgeHtml}${isReservadoEv?'':`<button class="ev-rep-ins" onclick="event.stopPropagation();openInscreverTurmas('${ev.id}')" title="Inscrever outras turmas neste evento" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(26,92,138,0.4);background:rgba(26,92,138,0.1);color:var(--blue);cursor:pointer;font-family:monospace;margin-right:4px;">↗ replicar</button>`}<button class="ev-del" onclick="delEvent('${ev.id}')">✕</button>`;
         row.appendChild(topRow);
 
         if (ev.synopsis) {
