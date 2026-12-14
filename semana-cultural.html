@@ -428,6 +428,14 @@ const DAYS = [
 ];
 
 const ESCOLAS = ['Jácome Ratton', 'Gualdim Pais', 'Santa Iria'];
+
+const SPACES = {
+  s1: 'Cineteatro Paraíso',
+  s2: 'Biblioteca Municipal de Tomar',
+  s3: 'Auditório da Jácome',
+  s4: 'Auditório do Centro de Formação Profissional',
+  s5: 'Biblioteca da Jácome'
+};
 const secundarioEscola = 'Jácome Ratton';
 
 let progData = null;
@@ -507,16 +515,15 @@ async function carregarPrograma() {
 
 // ── Helpers ──
 function parseDuracao(val) {
-  if (!val) return 0;
-  const s = String(val).trim();
-  const hm = s.match(/^(\d+)h(\d+)$/i);
-  if (hm) return parseInt(hm[1])*60 + parseInt(hm[2]);
-  const ho = s.match(/^(\d+)h$/i);
-  if (ho) return parseInt(ho[1])*60;
-  const mo = s.match(/^(\d+)m$/i);
-  if (mo) return parseInt(mo[1]);
-  const n = parseInt(s);
-  return isNaN(n) ? 0 : n;
+  // Aceita "2h00", "1h30", "2h", "50m", "50min", "50 mim", "90" (minutos)
+  if (val === null || val === undefined || val === '') return 0;
+  const s = String(val).trim().toLowerCase().replace(/[ob]/g, '0');
+  const hm = s.match(/^(\d+)\s*h\s*(\d+)?/);
+  if (hm) return parseInt(hm[1])*60 + parseInt(hm[2]||'0');
+  const m = s.match(/^(\d+)\s*m/);
+  if (m) return parseInt(m[1]);
+  const n = s.match(/^(\d+)$/);
+  return n ? parseInt(n[1]) : 0;
 }
 function formatDuracao(min) {
   if (!min) return '';
@@ -524,6 +531,10 @@ function formatDuracao(min) {
   if (h && m) return h+'h'+String(m).padStart(2,'0');
   if (h) return h+'h00';
   return m+'m';
+}
+function tipo_local(ev) {
+  // Só as atividades de lotação limitada têm espaço associado (spaceId)
+  return ev._tipo === 'livre' ? (SPACES[String(ev.spaceId||'').trim()] || '') : '';
 }
 function escHtml(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -536,9 +547,14 @@ function renderPrograma() {
 
   const { livres, fixos } = progData;
 
+  // montagens/reservas (sem alunos) não aparecem no programa
+  const eReservado = e => e.tipo === 'reservado'
+    || String(e.id||'').startsWith('res_')
+    || String(e.name||e.descricao||'').trim().startsWith('🔧');
+
   // filtrar por dia
-  const livresDia = livres.filter(e => e.day === activeDay);
-  const fixosDia  = fixos.filter(e => e.day === activeDay);
+  const livresDia = livres.filter(e => e.day === activeDay && !eReservado(e));
+  const fixosDia  = fixos.filter(e => e.day === activeDay && !eReservado(e));
 
   // escolas a mostrar
   const escolasFiltro = activeEscola === 'todas' ? ESCOLAS : [activeEscola];
@@ -573,6 +589,8 @@ function renderPrograma() {
       const nome = escHtml(ev.name || ev.descricao || '');
       const dur  = parseDuracao(ev.duracao);
       const durStr = dur ? `⏱ ${formatDuracao(dur)}` : '';
+      const localNome = tipo_local(ev);
+      const localStr = localNome ? `📍 ${escHtml(localNome)}` : '';
       const tipo = ev._tipo;
       const tipoLabel = tipo === 'livre' ? 'Lotação limitada' : 'Atividade do programa';
       html += `<div class="ev-card ${tipo}">
@@ -580,6 +598,7 @@ function renderPrograma() {
         <div class="ev-info">
           <div class="ev-name">${nome}</div>
           <div class="ev-meta">
+            ${localStr ? `<span>${localStr}</span>` : ''}
             ${durStr ? `<span>${durStr}</span>` : ''}
             <span class="ev-tag ${tipo}">${tipoLabel}</span>
           </div>
