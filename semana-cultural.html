@@ -592,7 +592,7 @@ function renderPrograma() {
       const localNome = tipo_local(ev);
       const localStr = localNome ? `📍 ${escHtml(localNome)}` : '';
       const tipo = ev._tipo;
-      const tipoLabel = tipo === 'livre' ? 'Lotação limitada' : 'Atividade do programa';
+      const tipoLabel = tipo === 'livre' ? 'Lotação limitada' : escHtml(escola);
       html += `<div class="ev-card ${tipo}">
         <div class="ev-time">${escHtml(ev.time||'')}</div>
         <div class="ev-info">
