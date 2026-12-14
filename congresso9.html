@@ -273,6 +273,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
       </ul>
     </div>
 
+    <!-- Almoço -->
+    <div class="card">
+      <div class="card-title">🍽️ Almoço</div>
+      <div class="prio-intro">Indica onde vais almoçar no dia do Congresso.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px">
+          <input type="radio" name="almoco" value="Casa" style="width:18px;height:18px;accent-color:var(--accent)"> Almoço em casa
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px">
+          <input type="radio" name="almoco" value="Refeitório" style="width:18px;height:18px;accent-color:var(--accent)"> Almoço no refeitório
+        </label>
+      </div>
+    </div>
+
     <!-- Prioridades Tarde -->
     <div class="card">
       <div class="card-title">🌇 Sessões da Tarde <span class="badge">2 rondas · 15h00–16h00</span></div>
@@ -626,6 +640,9 @@ async function submeter() {
   if (!escola)   { showError('Escolhe a tua escola.'); return; }
   if (!turma)    { showError('Escolhe a tua turma.'); return; }
   if (!nome)     { showError('Escreve o teu nome completo.'); return; }
+  const almocoEl = document.querySelector('input[name="almoco"]:checked');
+  if (!almocoEl) { showError('Indica onde vais almoçar: em casa ou no refeitório.'); return; }
+  const almoco = almocoEl.value;
 
   const jaEscolheu = document.getElementById('chk-ja-escolhi').checked;
   if (!jaEscolheu && !cursoFav) {
@@ -657,6 +674,7 @@ async function submeter() {
         extraManha: extraManha.join(','),
         extraTarde: extraTarde.join(','),
         cursoFav:   cursoFavFinal,
+        almoco,
         substituir: jaInscrito
       })
     });
