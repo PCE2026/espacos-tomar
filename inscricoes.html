@@ -1115,9 +1115,10 @@ function renderEvents() {
     let html = `
       <div class="ev-check"></div>
       <div class="ev-body">
-        <div class="ev-name">${ev.time?'<span class="ev-time-tag">'+ev.time+'</span> ':''}${ev.name}${ev.duracao?`<span style="display:block;font-size:11px;font-weight:400;opacity:.8;font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>`:''}</div>
+        <div class="ev-name">${ev.time?'<span class="ev-time-tag">'+ev.time+'</span> ':''}${ev.name}</div>
         <div class="ev-meta">
           ${localTag}
+          ${ev.duracao?`<span class="ev-meta-item" style="font-weight:700">⏱ ${formatDuracao(parseDuracao(ev.duracao))}</span>`:''}
         </div>`;
     if (ev.synopsis) html += `
       <div class="ev-info-wrap">
