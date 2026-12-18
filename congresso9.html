@@ -186,7 +186,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
   <div class="section-title">Escolhe as tuas sessões</div>
   <p class="section-sub">
     Regista as tuas preferências para as sessões do Congresso do 9.º Ano.
-    De manhã vais assistir a <strong>3 sessões de cursos profissionais</strong> (uma em cada ronda).
+    De manhã vais assistir a <strong>2 sessões de cursos profissionais</strong> (uma em cada ronda).
     À tarde participas nas <strong>2 primeiras áreas da tua lista</strong>.
     As salas serão atribuídas automaticamente de acordo com as tuas preferências e a disponibilidade.
   </p>
@@ -225,9 +225,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 
     <!-- Prioridades Manhã -->
     <div class="card">
-      <div class="card-title">🌅 Sessões da Manhã <span class="badge">3 rondas · 11h00–13h15</span></div>
+      <div class="card-title">🌅 Sessões da Manhã <span class="badge">2 sessões · 11h00–12h50</span></div>
       <div class="prio-intro">
-        Arrasta para ordenar por preferência. Vais ser colocado nas tuas <strong>top 3</strong>, uma em cada ronda (11h00, 11h45, 12h30).
+        Arrasta para ordenar por preferência. Vais ser colocado nas tuas <strong>2 primeiras opções</strong>, uma em cada sessão (1.ª sessão 11h00–11h50 · 2.ª sessão 12h00–12h50).
       </div>
       <ul class="prio-list" id="prio-manha">
         <li class="prio-item" draggable="true" data-id="1">
@@ -289,9 +289,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
 
     <!-- Prioridades Tarde -->
     <div class="card">
-      <div class="card-title">🌇 Sessões da Tarde <span class="badge">2 rondas · 15h00–16h00</span></div>
+      <div class="card-title">🌇 Sessões da Tarde <span class="badge">2 sessões · 15h00–16h30</span></div>
       <div class="prio-intro">
-        Arrasta para ordenar por preferência. Vais participar nas tuas <strong>2 primeiras opções</strong> (15h00 e 15h30).
+        Arrasta para ordenar por preferência. Vais participar nas tuas <strong>2 primeiras opções</strong> (15h00–15h45 e 15h45–16h30).
       </div>
       <ul class="prio-list" id="prio-tarde">
         <li class="prio-item" draggable="true" data-id="CT">
@@ -321,7 +321,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-s
     <div class="card" id="card-extra">
       <div class="card-title">➕ Sessões extra que gostava de assistir</div>
       <div class="prio-intro">
-        Se pudesses assistir a mais sessões além das 3 da manhã e das 2 da tarde, quais escolherias? <strong>Seleciona as que quiseres</strong> (opcional).
+        Se pudesses assistir a mais sessões além das 2 da manhã e das 2 da tarde, quais escolherias? <strong>Seleciona as que quiseres</strong> (opcional).
       </div>
       <div id="extra-manha-section">
         <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);font-family:monospace;margin:0 0 8px">Manhã</div>
@@ -546,19 +546,19 @@ function getPrios(listId) {
 }
 
 // ── Sessões extra: mostrar apenas as que NÃO estão no top escolhido ──
-// Manhã: top 3 já vão; mostrar as restantes 5
+// Manhã: top 2 já vão; mostrar as restantes 6
 // Tarde: top 2 já vão; mostrar as restantes 2
 function atualizarExtras() {
   const prioManha = getPrios('prio-manha');
   const prioTarde = getPrios('prio-tarde');
 
-  // Top 3 manhã (que serão atribuídas)
-  const top3Manha = new Set(prioManha.slice(0, 3));
+  // Top 2 manhã (que serão atribuídas)
+  const top2Manha = new Set(prioManha.slice(0, 2));
   // Top 2 tarde
   const top2Tarde = new Set(prioTarde.slice(0, 2));
 
   // Cursos manhã que ficam de fora
-  const extraManhaIds = prioManha.slice(3); // posições 4-8 na lista atual
+  const extraManhaIds = prioManha.slice(2); // posições 3-8 na lista atual
   // Áreas tarde que ficam de fora
   const extraTardeIds = prioTarde.slice(2); // posições 3-4
 
