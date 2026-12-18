@@ -1305,9 +1305,13 @@ function toggleInfo(e, id) {
 }
 
 function parseDuracao(dur) {
-  if (!dur) return 0;
+  // Converte "1 aula", "2 aulas", "2h00", "1h30", "50m", "90min" → minutos
+  // (1 aula = 50 min; N aulas = N horas). Corrige typos: o/b → 0
+  if (dur === null || dur === undefined || dur === '') return 0;
   const s = String(dur).trim().toLowerCase().replace(/[ob]/g, '0');
-  const hm = s.match(/^(\d+)h(\d+)?/);
+  const au = s.match(/^(\d+)\s*aulas?/);
+  if (au) { const n = parseInt(au[1]); return n === 1 ? 50 : n*60; }
+  const hm = s.match(/^(\d+)\s*h\s*(\d+)?/);
   if (hm) return parseInt(hm[1])*60 + parseInt(hm[2]||'0');
   const m = s.match(/^(\d+)\s*m/);
   if (m) return parseInt(m[1]);
@@ -1315,10 +1319,23 @@ function parseDuracao(dur) {
   if (n) return parseInt(n[1]);
   return 0;
 }
+
 function formatDuracao(min) {
+  // 45–60 min → "1 aula"; horas inteiras → "N aulas"; outros valores ficam em h/m
   if (!min) return '';
+  if (min >= 45 && min <= 60) return '1 aula';
+  if (min % 60 === 0) return (min/60) + ' aulas';
   const h = Math.floor(min/60), m = min%60;
   return h > 0 ? `${h}h${String(m).padStart(2,'0')}` : `${m}m`;
+}
+
+function normalizarDuracaoTexto(txt) {
+  // Texto introduzido → formato guardado ("1 aula", "2 aulas"). Um número simples (1–8) conta como aulas.
+  const t = String(txt || '').trim();
+  if (!t) return '';
+  if (/^\d+$/.test(t) && parseInt(t) >= 1 && parseInt(t) <= 8) return parseInt(t) === 1 ? '1 aula' : t + ' aulas';
+  const min = parseDuracao(t);
+  return min > 0 ? formatDuracao(min) : t;
 }
 
 loadEvents();
