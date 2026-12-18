@@ -514,23 +514,38 @@ async function carregarPrograma() {
 }
 
 // ── Helpers ──
-function parseDuracao(val) {
-  // Aceita "2h00", "1h30", "2h", "50m", "50min", "50 mim", "90" (minutos)
-  if (val === null || val === undefined || val === '') return 0;
-  const s = String(val).trim().toLowerCase().replace(/[ob]/g, '0');
+function parseDuracao(dur) {
+  // Converte "1 aula", "2 aulas", "2h00", "1h30", "50m", "90min" → minutos
+  // (1 aula = 50 min; N aulas = N horas). Corrige typos: o/b → 0
+  if (dur === null || dur === undefined || dur === '') return 0;
+  const s = String(dur).trim().toLowerCase().replace(/[ob]/g, '0');
+  const au = s.match(/^(\d+)\s*aulas?/);
+  if (au) { const n = parseInt(au[1]); return n === 1 ? 50 : n*60; }
   const hm = s.match(/^(\d+)\s*h\s*(\d+)?/);
   if (hm) return parseInt(hm[1])*60 + parseInt(hm[2]||'0');
   const m = s.match(/^(\d+)\s*m/);
   if (m) return parseInt(m[1]);
   const n = s.match(/^(\d+)$/);
-  return n ? parseInt(n[1]) : 0;
+  if (n) return parseInt(n[1]);
+  return 0;
 }
+
 function formatDuracao(min) {
+  // 45–60 min → "1 aula"; horas inteiras → "N aulas"; outros valores ficam em h/m
   if (!min) return '';
+  if (min >= 45 && min <= 60) return '1 aula';
+  if (min % 60 === 0) return (min/60) + ' aulas';
   const h = Math.floor(min/60), m = min%60;
-  if (h && m) return h+'h'+String(m).padStart(2,'0');
-  if (h) return h+'h00';
-  return m+'m';
+  return h > 0 ? `${h}h${String(m).padStart(2,'0')}` : `${m}m`;
+}
+
+function normalizarDuracaoTexto(txt) {
+  // Texto introduzido → formato guardado ("1 aula", "2 aulas"). Um número simples (1–8) conta como aulas.
+  const t = String(txt || '').trim();
+  if (!t) return '';
+  if (/^\d+$/.test(t) && parseInt(t) >= 1 && parseInt(t) <= 8) return parseInt(t) === 1 ? '1 aula' : t + ' aulas';
+  const min = parseDuracao(t);
+  return min > 0 ? formatDuracao(min) : t;
 }
 function tipo_local(ev) {
   // Só as atividades de lotação limitada têm espaço associado (spaceId)
@@ -578,7 +593,7 @@ function renderPrograma() {
     // juntar atividades do programa iguais (mesma hora, nome e duração) num só cartão
     const grupos = new Map();
     for (const f of fixosEscola) {
-      const key = [f.time||'', (f.descricao||f.name||'').trim(), String(f.duracao||'').trim()].join('|');
+      const key = [f.time||'', (f.descricao||f.name||'').trim(), parseDuracao(f.duracao)].join('|');
       if (!grupos.has(key)) grupos.set(key, { ...f, _tipo: 'fixo', _anos: {} });
       const g = grupos.get(key);
       const ano = String(f.ano||'').trim();
