@@ -1696,6 +1696,13 @@ async function loadCongresso9() {
   c9Loaded = true;
 }
 
+const C9_HORA_LABEL = {
+  '11:00': '11h00 – 11h50 · 1.ª sessão da manhã',
+  '12:00': '12h00 – 12h50 · 2.ª sessão da manhã',
+  '15:00': '15h00 – 15h45 · 1.ª sessão da tarde',
+  '15:45': '15h45 – 16h30 · 2.ª sessão da tarde'
+};
+
 function renderC9Salas(r) {
   const el = document.getElementById('c9-salas');
   if (!r || !r.sessoes || !r.sessoes.length) {
@@ -1761,7 +1768,7 @@ function renderC9Salas(r) {
   // Sessões normais agrupadas por hora
   Object.keys(porHora).sort().forEach(hora => {
     html += `<div class="c9-hora-block">
-      <div class="c9-hora-title">${escH(hora)}</div>
+      <div class="c9-hora-title">${escH(C9_HORA_LABEL[hora] || hora)}</div>
       <div class="c9-salas-grid">`;
     porHora[hora].forEach(s => { html += renderSalaCard(s, false); });
     html += `</div></div>`;
@@ -1772,7 +1779,7 @@ function renderC9Salas(r) {
     html += `<div class="c9-hora-block" style="margin-top:2rem">
       <div class="c9-hora-title" style="color:var(--amber);border-bottom-color:var(--amber)">
         ⏳ Pedidos extra — a calendarizar
-        <span style="font-weight:400;font-family:inherit;text-transform:none;letter-spacing:0;margin-left:8px;font-size:11px;color:var(--text3)">Estes alunos pediram sessões adicionais além das suas 3 rondas obrigatórias. Precisam de horário.</span>
+        <span style="font-weight:400;font-family:inherit;text-transform:none;letter-spacing:0;margin-left:8px;font-size:11px;color:var(--text3)">Estes alunos pediram sessões adicionais além das suas 2 sessões de manhã. Precisam de horário.</span>
       </div>
       <div class="c9-salas-grid">`;
     sessoesExtra.forEach(s => { html += renderSalaCard(s, true); });
@@ -1821,7 +1828,7 @@ function renderC9Turmas(r) {
         <table class="c9-turma-tabela">
           <thead><tr>
             <th>Aluno</th>
-            <th>Preferências — Manhã (3 rondas)</th>
+            <th>Preferências — Manhã (2 sessões)</th>
             <th>Preferências — Tarde (2 rondas)</th>
           </tr></thead>
           <tbody>`;
@@ -1830,12 +1837,12 @@ function renderC9Turmas(r) {
         const idsManha = (a.prioManha||'').split(',').map(x=>x.trim()).filter(Boolean);
         const idsTarde = (a.prioTarde||'').split(',').map(x=>x.trim()).filter(Boolean);
 
-        // Manhã: lista numerada, top 3 destacado
+        // Manhã: lista numerada, top 2 destacado
         let htmlManha = '<div class="c9-prio-lista">';
         idsManha.forEach((id, i) => {
           const nome = C9_CURSOS_MANHA[id] || id;
           const cor = coresManha[parseInt(id)-1] || '#888';
-          const isTop = i < 3;
+          const isTop = i < 2;
           htmlManha += `<div class="c9-prio-item">
             <span class="c9-prio-num" style="background:${cor};opacity:${isTop?1:0.4}">${i+1}</span>
             <span class="c9-prio-nome ${isTop?'c9-prio-top':''}" style="${!isTop?'opacity:0.5':''}">
