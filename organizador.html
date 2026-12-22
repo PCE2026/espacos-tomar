@@ -96,6 +96,11 @@ body { font-family: 'Georgia', serif; background: var(--bg); color: var(--text);
 .drag-handle { color: var(--text3); font-size: 14px; flex-shrink: 0; }
 .ev-time { font-family: monospace; font-size: 12px; color: var(--accent); width: 48px; flex-shrink: 0; }
 .ev-name { flex: 1; font-size: 13px; color: var(--text); }
+.ev-acomp { margin: 8px 0 0 24px; font-size: 12px; }
+.ev-acomp summary { cursor: pointer; font-family: monospace; font-size: 11px; font-weight: 600; color: var(--accent2); }
+.ev-acomp-body { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; color: var(--text2); line-height: 1.5; }
+.ea-escola { font-family: monospace; font-size: 11px; font-weight: 700; color: var(--text); margin-top: 4px; }
+.ea-turma b { color: var(--text); }
 .ev-synopsis { font-size: 12px; color: var(--text2); margin-top: 6px; padding: 6px 10px; background: var(--surface3); border-radius: 4px; border-left: 2px solid var(--accent2); font-style: italic; line-height: 1.5; margin-left: 24px; }
 .ev-badge { font-family: monospace; font-size: 11px; padding: 2px 8px; border-radius: 4px; flex-shrink: 0; }
 .badge-ok { background: var(--green-bg); color: var(--green); }
@@ -1042,6 +1047,7 @@ async function loadProgramaFixo() {
   }
   programaFixo      = r.programaFixo  || [];
   inscricoesLivres  = r.inscricoes    || [];
+  await loadHorarios();
   renderProgGrid(escola, ano, turma);
 }
 
@@ -1198,7 +1204,7 @@ function renderProgGrid(escola, ano, turma) {
         const durLabel = ev.duracao ? `<span style="display:block;font-size:10px;color:var(--blue);font-family:monospace;margin-top:4px;font-weight:600">⏱ Duração: ${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>` : '';
         html += `<td${rs} style="background:#c8dff0;border:2px solid rgba(26,92,138,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
           <div class="slot-event">
-            <div class="slot-event-name">${escHtml(String(ev.descricao||ev.name||''))}${durLabel}</div>
+            <div class="slot-event-name">${escHtml(String(ev.descricao||ev.name||''))}${durLabel}${acompHtml(acompanhantes(escola, ano, turma, day, time, ev.duracao), 10, 'color:var(--blue);')}</div>
             <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
               ${ev.sinopse ? `<button class="slot-event-info" onmouseenter="showSinopse(event,'${escHtml(String(ev.descricao||''))}','${escHtml(String(ev.sinopse||''))}')" onmouseleave="hideSinopse()" onclick="showSinopseClick(event,'${escHtml(String(ev.descricao||''))}','${escHtml(String(ev.sinopse||''))}')" title="Ver sinopse">ℹ sinopse</button>` : ''}
               <button class="slot-event-rep" onclick="openReplicateModal('${escHtml(String(ev.id))}',event)" title="Replicar para outras turmas" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(26,92,138,0.4);background:rgba(26,92,138,0.1);color:var(--blue);cursor:pointer;font-family:monospace;">↗ replicar</button>
@@ -1213,7 +1219,7 @@ function renderProgGrid(escola, ano, turma) {
         const durLabel = ev.duracao ? `<span style="display:block;font-size:10px;color:#a05a10;font-family:monospace;margin-top:4px;font-weight:600">⏱ Duração: ${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>` : '';
         html += `<td${rs} style="background:#fde8c8;border:2px solid rgba(180,100,20,0.5);border-radius:6px;padding:4px;"><div class="slot-cell has-event" style="height:100%">
           <div class="slot-event" style="background:#fde8c8;border:2px solid rgba(180,100,20,0.5);box-shadow:0 2px 6px rgba(180,100,20,0.15);">
-            <div class="slot-event-name" style="color:#a05a10;">${escHtml(String(ev.name||''))}${durLabel}</div>
+            <div class="slot-event-name" style="color:#a05a10;">${escHtml(String(ev.name||''))}${durLabel}${acompHtml(acompanhantes(escola, ano, turma, day, time, ev.duracao), 10, 'color:#a05a10;')}</div>
           </div>
         </div></td>`;
       } else {
@@ -1549,6 +1555,10 @@ function renderSpaces() {
           const syn=document.createElement('div'); syn.className='ev-synopsis';
           syn.textContent=ev.synopsis;
           row.appendChild(syn);
+        }
+        if (!isReservadoEv) {
+          row.insertAdjacentHTML('beforeend', evAcompDetHtml(ev.id));
+          bindEvAcomp(row);
         }
 
         row.addEventListener('dragstart',e=>{dragSrcId=ev.id;e.dataTransfer.effectAllowed='move';setTimeout(()=>row.classList.add('dragging'),0);});
@@ -1896,6 +1906,94 @@ function escH(s) {
 
 // ── PANORAMAS ──
 let panoramasInited = false;
+// ── Professores acompanhantes (a partir dos horários dos professores) ──
+let HOR = null, HOR_P = null;
+const HOR_DIA = { d22:'seg', d23:'ter', d24:'qua' };
+function loadHorarios() {
+  if (!HOR_P) HOR_P = apiGet({ action:'getHorariosProfs' }).then(d => { if (d && d.ok) HOR = d; return HOR; }).catch(() => null);
+  return HOR_P;
+}
+function nomeCurto(n) {
+  const p = String(n || '').trim().split(/\s+/);
+  return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : (p[0] || '');
+}
+function horaMin(t) {
+  const x = String(t).replace('.', ':').replace('h', ':').split(':');
+  return (parseInt(x[0]) || 0) * 60 + (parseInt(x[1]) || 0);
+}
+function acompanhantes(escola, ano, turma, day, time, duracao) {
+  if (!HOR || !time || !escola || !ano || !turma) return [];
+  const dia = HOR_DIA[day];
+  if (!dia) return [];
+  const ini = horaMin(time);
+  const du = parseDuracao(duracao) || 50;
+  const m = new Map();
+  (HOR.rows || []).forEach(r => {
+    if (r[0] !== escola || r[1] !== ano || r[2] !== String(turma).toUpperCase() || r[3] !== dia) return;
+    if (horaMin(r[4]) < ini + du && horaMin(r[5]) > ini) {
+      const nome = HOR.profs[r[6]];
+      if (!m.has(nome)) m.set(nome, new Set());
+      if (r[7]) m.get(nome).add(r[7]);
+    }
+  });
+  return [...m.entries()].map(([nome, d]) => ({ nome, disc: [...d] }));
+}
+function acompLista(lista) {
+  return lista.map(p => `<span title="${escHtml(p.nome)}">${escHtml(nomeCurto(p.nome))}${p.disc.length ? ' (' + escHtml(p.disc.join('/')) + ')' : ''}</span>`).join(' · ');
+}
+function acompHtml(lista, size, estilo) {
+  if (!lista || !lista.length) return '';
+  return `<span style="display:block;font-size:${size||11}px;margin-top:3px;line-height:1.4;${estilo||'color:var(--text2);'}">👩‍🏫 ${acompLista(lista)}</span>`;
+}
+// Turmas inscritas num evento de lotação limitada, com os respetivos professores
+let PAN_CACHE = null, PAN_T = 0;
+function loadPanoramasTodas() {
+  if (!PAN_CACHE || Date.now() - PAN_T > 60000) {
+    PAN_T = Date.now();
+    PAN_CACHE = Promise.all(['Jácome Ratton','Gualdim Pais','Santa Iria'].map(async e => {
+      const r = await apiGet({ action:'getEscolaPanorama', escola:e });
+      return { escola:e, turmas:(r && r.turmas) || [] };
+    }));
+  }
+  return PAN_CACHE;
+}
+function evAcompDetHtml(evId) {
+  return `<details class="ev-acomp" data-ev="${escHtml(String(evId))}"><summary>👩‍🏫 Turmas e professores</summary><div class="ev-acomp-body"></div></details>`;
+}
+function bindEvAcomp(root) {
+  root.querySelectorAll('details.ev-acomp').forEach(det => {
+    if (det.dataset.bound) return;
+    det.dataset.bound = '1';
+    det.addEventListener('click', e => e.stopPropagation());
+    det.addEventListener('toggle', () => {
+      if (!det.open) return;
+      const ev = events.find(x => String(x.id) === det.dataset.ev);
+      if (ev) fillEvAcomp(ev, det.querySelector('.ev-acomp-body'));
+    });
+  });
+}
+async function fillEvAcomp(ev, el) {
+  el.textContent = 'A carregar…';
+  await loadHorarios();
+  const pans = await loadPanoramasTodas();
+  const nt = normalizeTime(ev.time);
+  const anoOrder = ['5.º','6.º','7.º','8.º','9.º','10.º','11.º','12.º'];
+  let html = '', n = 0;
+  pans.forEach(p => {
+    const turmas = p.turmas.filter(t => (t.items || []).some(it =>
+      it.tipo === 'livre' && it.day === ev.day && normalizeTime(it.time) === nt && it.name === ev.name));
+    if (!turmas.length) return;
+    turmas.sort((a, b) => (anoOrder.indexOf(a.ano) - anoOrder.indexOf(b.ano)) || String(a.turma).localeCompare(String(b.turma)));
+    html += `<div class="ea-escola">🏫 ${escHtml(p.escola)}</div>`;
+    turmas.forEach(t => {
+      n++;
+      const l = acompanhantes(p.escola, t.ano, t.turma, ev.day, ev.time, ev.duracao);
+      html += `<div class="ea-turma"><b>${escHtml(t.ano + ' ' + t.turma)}</b> · ${l.length ? acompLista(l) : '<span style="color:var(--text3)">sem aula da turma nesse horário</span>'}</div>`;
+    });
+  });
+  el.innerHTML = n ? html : '<span style="color:var(--text3)">Ainda sem turmas inscritas.</span>';
+}
+
 function initPanoramas() {
   if (!panoramasInited) { panoramasInited = true; }
 }
@@ -1935,12 +2033,13 @@ async function loadPanoramaEspaco() {
         <span class="pan-ev-name">${escHtml(ev.name||'')}${ev.synopsis?`<div style="font-size:11px;color:var(--text3);font-style:italic;margin-top:2px">${escHtml(ev.synopsis)}</div>`:''}</span>
         ${ev.duracao?`<span class="pan-ev-dur">${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>`:''}
         <span class="pan-ev-badge" style="${badgeStyle}">${badge}</span>
-      </div>`;
+      </div>${String(ev.name||'').startsWith('🔧') || ev.tipo === 'reservado' ? '' : evAcompDetHtml(ev.id)}`;
     });
     html += `</div>`;
   });
   if (!totalEvs) html = '<div class="pan-empty">Nenhuma atividade registada neste espaço.</div>';
   res.innerHTML = html;
+  bindEvAcomp(res);
 }
 
 async function loadPanoramaEscola() {
@@ -1956,6 +2055,7 @@ async function loadPanoramaEscola() {
     return;
   }
 
+  await loadHorarios();
   const turmas = r.turmas; // [{turma, ano, items:[{day,time,name,tipo,duracao}]}]
   if (!turmas.length) {
     res.innerHTML = '<div class="pan-empty">Nenhuma turma com atividades registadas.</div>';
@@ -2007,7 +2107,7 @@ async function loadPanoramaEscola() {
           <span class="turma-ev-day">${dayLabel}</span>
           <span class="turma-ev-time">${ev.time||'—'}</span>
           <span class="turma-ev-name">${escHtml(ev.name||ev.descricao||'')}${ev.duracao?`<span style="font-size:10px;color:var(--text3);margin-left:4px">${escHtml(formatDuracao(parseDuracao(ev.duracao)))}</span>`:''}</span>
-        </div>`;
+        </div>${acompHtml(acompanhantes(escola, t.ano, t.turma, ev.day, ev.time, ev.duracao), 10, 'color:var(--text2);margin:0 0 4px 12px;')}`;
       });
     }
     html += `</div></div>`;
