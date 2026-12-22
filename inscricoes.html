@@ -781,7 +781,7 @@ function renderPrograma() {
         const cicloTag = !isFixo && ev.ciclo ? `<span style="font-size:11px;color:var(--text3);font-family:monospace;margin-left:6px">${ev.ciclo === 'sec' ? 'Secundário' : ev.ciclo + '.º ciclo'}</span>` : '';
         html += `<div class="prog-ev-row${isFixo?' fixo':''}">
           <span class="prog-ev-time">${ev.time || '—'}</span>
-          <span class="prog-ev-name">${ev.name||ev.descricao||''}${cicloTag}${turmaInfo ? `<span style="font-size:12px;color:var(--text3);font-family:monospace"> ${turmaInfo}</span>` : ''}${ev.duracao ? `<span style="display:block;font-size:11px;color:var(--text3);font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>` : ''}</span>
+          <span class="prog-ev-name">${ev.name||ev.descricao||''}${cicloTag}${turmaInfo ? `<span style="font-size:12px;color:var(--text3);font-family:monospace"> ${turmaInfo}</span>` : ''}${ev.duracao ? `<span style="display:block;font-size:11px;color:var(--text3);font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>` : ''}${isFixo && ev.ano && ev.turma ? acompHtml(acompanhantes(escola, ev.ano, String(ev.turma).toUpperCase(), ev.day, ev.time, ev.duracao)) : ''}</span>
           ${!isFixo && space ? `<span class="prog-ev-space">📍 ${space.name}</span>` : ''}
           <span class="prog-ev-tipo ${isFixo?'prog-tipo-fixo':'prog-tipo-livre'}">${isFixo?'Outras':'Lotação'}</span>
         </div>`;
@@ -869,6 +869,7 @@ async function consultarDT() {
       + '&t=' + Date.now();
     const r = await fetch(url, { method: 'GET', cache: 'no-cache' });
     const data = await r.json();
+    await loadHorarios();
 
     if (!data.ok) {
       area.innerHTML = '<div class="dt-no-results">Erro ao consultar. Tenta novamente.</div>';
@@ -921,7 +922,7 @@ async function consultarDT() {
         const isFixo = ev.tipo === 'fixo';
         html += `<div class="dt-event-row${isFixo?' fixo':''}">
           <span class="dt-event-time">${ev.time || '—'}</span>
-          <span class="dt-event-name">${ev.name||ev.descricao||''}${ev.duracao ? `<span style="display:block;font-size:11px;color:var(--text3);font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>` : ''}${isFixo && ev.sinopse ? `<span style="display:block;font-size:12px;color:var(--text2);margin-top:5px;font-style:italic;line-height:1.5">${ev.sinopse}</span>` : ''}</span>
+          <span class="dt-event-name">${ev.name||ev.descricao||''}${ev.duracao ? `<span style="display:block;font-size:11px;color:var(--text3);font-family:monospace;margin-top:3px">⏱ Duração: ${formatDuracao(parseDuracao(ev.duracao))}</span>` : ''}${isFixo && ev.sinopse ? `<span style="display:block;font-size:12px;color:var(--text2);margin-top:5px;font-style:italic;line-height:1.5">${ev.sinopse}</span>` : ''}${acompHtml(acompanhantes(escola, year, turma, ev.day, ev.time, ev.duracao))}</span>
           ${!isFixo && space ? `<span class="dt-event-space">📍 ${space.name}</span>` : ''}
           <span class="dt-event-tipo ${isFixo?'tipo-fixo':'tipo-livre'}">${isFixo?'Outras':'Lotação'}</span>
         </div>`;
@@ -1053,6 +1054,8 @@ function renderEvents() {
   }
 
   const escolaDaTurma = document.getElementById('s1-escola')?.value || '';
+  const anoSel = document.getElementById('s1-year')?.value || '';
+  const turmaSel = (document.getElementById('s1-turma')?.value || '').trim().toUpperCase();
 
   // Mapeamento espaço → escola
   const espacoEscola = {
@@ -1119,7 +1122,8 @@ function renderEvents() {
         <div class="ev-meta">
           ${localTag}
           ${ev.duracao?`<span class="ev-meta-item" style="font-weight:700">⏱ ${formatDuracao(parseDuracao(ev.duracao))}</span>`:''}
-        </div>`;
+        </div>
+        ${acompHtml(acompanhantes(escolaDaTurma, anoSel, turmaSel, ev.day, ev.time, ev.duracao))}`;
     if (ev.synopsis) html += `
       <div class="ev-info-wrap">
         <button class="ev-info-btn" onclick="toggleInfo(event,'info-${ev.id}')">+ Info</button>
@@ -1338,6 +1342,50 @@ function normalizarDuracaoTexto(txt) {
   const min = parseDuracao(t);
   return min > 0 ? formatDuracao(min) : t;
 }
+
+// ── Professores acompanhantes (a partir dos horários dos professores) ──
+let HOR = null, HOR_P = null;
+const HOR_DIA = { d22:'seg', d23:'ter', d24:'qua' };
+function loadHorarios() {
+  if (!HOR_P) HOR_P = fetch(SCRIPT_URL + '?action=getHorariosProfs&t=' + Date.now(), { cache:'no-cache' })
+    .then(r => r.json()).then(d => { if (d && d.ok) HOR = d; return HOR; }).catch(() => null);
+  return HOR_P;
+}
+function nomeCurto(n) {
+  const p = String(n || '').trim().split(/\s+/);
+  return p.length > 1 ? p[0] + ' ' + p[p.length - 1] : (p[0] || '');
+}
+function horaMin(t) {
+  const x = String(t).replace('.', ':').split(':');
+  return (parseInt(x[0]) || 0) * 60 + (parseInt(x[1]) || 0);
+}
+// Professores que têm aula com a turma nesse dia e a sobrepor o horário da atividade
+function acompanhantes(escola, ano, turma, day, time, duracao) {
+  if (!HOR || !time || !escola || !ano || !turma) return [];
+  const dia = HOR_DIA[day];
+  if (!dia) return [];
+  const ini = horaMin(time);
+  const du = parseDuracao(duracao) || 50;
+  const m = new Map();
+  (HOR.rows || []).forEach(r => {
+    if (r[0] !== escola || r[1] !== ano || r[2] !== turma || r[3] !== dia) return;
+    if (horaMin(r[4]) < ini + du && horaMin(r[5]) > ini) {
+      const nome = HOR.profs[r[6]];
+      if (!m.has(nome)) m.set(nome, new Set());
+      if (r[7]) m.get(nome).add(r[7]);
+    }
+  });
+  return [...m.entries()].map(([nome, d]) => ({ nome, disc: [...d] }));
+}
+function acompHtml(lista) {
+  if (!lista || !lista.length) return '';
+  return `<span style="display:block;font-size:11px;color:var(--text2);margin-top:3px;line-height:1.4">👩‍🏫 ${
+    lista.map(p => `<span title="${p.nome}">${nomeCurto(p.nome)}${p.disc.length ? ' (' + p.disc.join('/') + ')' : ''}</span>`).join(' · ')}</span>`;
+}
+loadHorarios().then(() => {
+  try { if (typeof progData !== 'undefined' && progData) renderPrograma(); } catch (e) {}
+  try { if (document.getElementById('events-list')?.children.length) renderEvents(); } catch (e) {}
+});
 
 loadEvents();
 </script>
